@@ -1,0 +1,16 @@
+/* Light, academic syntax-highlighting colors for Prism.js code blocks.
+   The same colors are reused for the "Try it yourself" editor in pyrunner.css. */
+
+code[class*="language-"], pre[class*="language-"] { color: #1f2933; text-shadow: none; }
+
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a737d; font-style: italic; }
+.token.punctuation { color: #52606d; }
+.token.keyword, .token.important { color: #a626a4; }
+.token.boolean, .token.number, .token.constant { color: #b45309; }
+.token.string, .token.char, .token.triple-quoted-string { color: #0b7a3e; }
+.token.string-interpolation .interpolation { color: #1f2933; }
+.token.function { color: #1d4f91; }
+.token.builtin, .token.class-name { color: #7c3aed; }
+.token.operator { color: #52606d; }
+.token.decorator, .token.annotation { color: #b45309; }
+.token.variable { color: #1f2933; }
