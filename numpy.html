@@ -8,10 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/prism-theme.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/prism-theme.css?v=2">
+<script>try{var t=localStorage.getItem("codeTheme");if(t)document.documentElement.setAttribute("data-code",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="assets/css/pyrunner.css">
+<link rel="stylesheet" href="assets/css/pyrunner.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -23,9 +24,9 @@
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="numpy.html" aria-current="page">NumPy</a></li>
-        <li><a href="matplotlib.html">Matplotlib</a></li>
         <li><a href="scipy.html">SciPy</a></li>
         <li><a href="pandas.html">pandas</a></li>
+        <li><a href="matplotlib.html">Matplotlib</a></li>
       </ul>
     </nav>
   </div>
@@ -46,7 +47,7 @@
     <header class="page-header">
       <p class="eyebrow">Library 1 of 4</p>
       <h1>NumPy</h1>
-      <p class="lead">[YOUR CONTENT: One-sentence summary of what NumPy is for]</p>
+      <p class="lead">Fast arrays and math: the foundation that every other library on this site is built on.</p>
       <div class="meta-row">
         <code class="import-line">import numpy as np</code>
         <a class="ext-link" href="https://numpy.org/doc/stable/" target="_blank" rel="noopener">Official documentation ↗</a>
@@ -56,37 +57,272 @@
     <!-- ================= EXPLANATION ================= -->
     <section>
       <h2 id="explanation">Explanation</h2>
-      <p>[YOUR CONTENT: What NumPy is and what problem it solves]</p>
-      <p>[YOUR CONTENT: The core ideas students need — key objects, functions, and how they fit together]</p>
-      <!-- Optional short example. Delete these two blocks if you don't need them. -->
+      <p>NumPy (<em>Numerical Python</em>) is the base of scientific computing in Python. SciPy, Matplotlib and pandas are all built on top of it, so almost every engineering script you write will start with <code>import numpy as np</code>.</p>
+      <p>Its central object is the <strong>array</strong> (<code>ndarray</code>): a grid of numbers that all have the same type. A plain Python list can hold anything, but it can't do math on its contents. An array can, and it does that math in fast compiled code instead of a slow Python loop. One line of NumPy can replace a whole <code>for</code> loop and run many times faster.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
 
-# [YOUR CONTENT: Short example illustrating a core idea]</code></pre></div>
-      <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Output of the example above]</pre></div>
-      <p>[YOUR CONTENT: Common mistakes or tips]</p>
-    </section>
+speeds_list = [100, 150, 200]          # m/s, a plain Python list
+print(speeds_list * 2)                 # a list just repeats itself
 
-    <!-- ================= USES IN AE ================= -->
-    <section>
-      <h2 id="uses">Uses in AE</h2>
-      <p>[YOUR CONTENT: Where NumPy shows up in the AE curriculum]</p>
-      <!-- Each use-card is one application; copy or delete cards as needed -->
-      <div class="use-grid">
-        <div class="use-card">
-          <strong class="use-title">[YOUR CONTENT: Application]</strong>
-          <span class="use-course">[YOUR CONTENT: Course, e.g. AE 3XX]</span>
-          <p>[YOUR CONTENT: How NumPy is used there]</p>
-        </div>
-        <div class="use-card">
-          <strong class="use-title">[YOUR CONTENT: Application]</strong>
-          <span class="use-course">[YOUR CONTENT: Course]</span>
-          <p>[YOUR CONTENT: How NumPy is used there]</p>
-        </div>
-        <div class="use-card">
-          <strong class="use-title">[YOUR CONTENT: Application]</strong>
-          <span class="use-course">[YOUR CONTENT: Course]</span>
-          <p>[YOUR CONTENT: How NumPy is used there]</p>
-        </div>
+speeds = np.array([100, 150, 200])     # m/s, a NumPy array
+print(speeds * 2)                      # an array does the math on every element</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[100, 150, 200, 100, 150, 200]
+[200 300 400]</pre></div>
+      <p>The rest of this section walks through the ideas you will use constantly: making arrays, understanding their shape, doing math on them, picking out pieces, and solving linear systems.</p>
+
+      <h3 id="creating-arrays">Creating arrays</h3>
+      <p>You can turn a list into an array with <code>np.array</code>, but you will usually generate one. <code>np.linspace</code> gives a set <em>number</em> of evenly spaced points, which is perfect for an x-axis of altitudes, angles of attack or time. <code>np.arange</code> works like Python's <code>range</code> with a step size, and it leaves out the stop value. <code>np.zeros</code> makes an array to fill in later, for example in a time-stepping loop.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+alt = np.linspace(0, 10000, 5)   # 5 evenly spaced points from 0 to 10000 m (end included)
+t = np.arange(0, 1, 0.25)        # start, stop, step (stop is NOT included)
+z = np.zeros(3)                  # three zeros, handy for filling in later
+I = np.eye(3)                    # 3x3 identity matrix
+
+print(alt)
+print(t)
+print(z)
+print(I)</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[    0.  2500.  5000.  7500. 10000.]
+[0.   0.25 0.5  0.75]
+[0. 0. 0.]
+[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]</pre></div>
+
+      <h3 id="shape">Shape and dimensions</h3>
+      <p>Every array has a <strong>shape</strong>: a 1-D array is a vector, and a 2-D array is a matrix with <code>(rows, columns)</code>. Many errors in NumPy are shape mismatches, so printing <code>.shape</code> is the first thing to do when something looks wrong. <code>reshape</code> rearranges the same numbers into a new shape, and <code>.T</code> transposes a matrix.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(A.shape)   # (rows, columns)
+print(A.ndim)    # number of dimensions
+print(A.size)    # total number of elements
+print(A.dtype)   # type of every element
+
+B = np.arange(6).reshape(3, 2)   # 0..5 rearranged into 3 rows, 2 columns
+print(B)
+print(A.T)                        # transpose: rows become columns</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>(2, 3)
+2
+6
+int64
+[[0 1]
+ [2 3]
+ [4 5]]
+[[1 4]
+ [2 5]
+ [3 6]]</pre></div>
+
+      <h3 id="vectorized-math">Vectorized math</h3>
+      <p>Arithmetic operators (<code>+ - * / **</code>) act <strong>element by element</strong>, and so do NumPy's math functions (<code>np.sin</code>, <code>np.exp</code>, <code>np.sqrt</code>, <code>np.log</code>, …). This is called vectorization: you write the formula once, the same way it appears in your notes, and NumPy applies it to every value. Here is the dynamic pressure q = ½ρV² for four airspeeds at once:</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+rho = 1.225                          # kg/m^3, sea-level density
+V = np.array([50, 100, 150, 200])    # m/s
+q = 0.5 * rho * V**2                 # Pa, dynamic pressure for every speed at once
+print(q)
+
+theta = np.deg2rad([0, 30, 45, 90])  # trig functions expect radians
+print(np.round(np.sin(theta), 3))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[ 1531.25  6125.   13781.25 24500.  ]
+[0.    0.5   0.707 1.   ]</pre></div>
+
+      <h3 id="indexing">Indexing and slicing</h3>
+      <p>Indexing starts at <strong>0</strong>, and negative indices count from the end. A slice <code>start:stop:step</code> includes <code>start</code> but stops <em>before</em> <code>stop</code>. For a 2-D array, use one index per dimension separated by a comma: <code>M[row, col]</code>. A bare <code>:</code> means "everything along this dimension".</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+V = np.array([50, 100, 150, 200, 250])
+print(V[0], V[-1])    # first and last element
+print(V[1:4])         # elements 1, 2, 3 (the stop index is excluded)
+print(V[::2])         # every other element
+
+M = np.array([[1, 2, 3],
+              [4, 5, 6],
+              [7, 8, 9]])
+print(M[1, 2])        # row 1, column 2 (counting starts at 0)
+print(M[:, 0])        # every row, column 0: the first column
+print(M[0, :])        # row 0, every column: the first row</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>50 250
+[100 150 200]
+[ 50 150 250]
+6
+[1 4 7]
+[1 2 3]</pre></div>
+
+      <h3 id="boolean-masks">Boolean masks</h3>
+      <p>A comparison such as <code>alt &gt; 5000</code> gives an array of <code>True</code>/<code>False</code> values. Using it as an index keeps only the elements where it is <code>True</code>. This is how you filter data without a loop, for example keeping only the points above a certain altitude or below a stall angle. <code>np.where(condition, a, b)</code> picks from <code>a</code> or <code>b</code> element by element. Combine conditions with <code>&amp;</code> (and) and <code>|</code> (or), with parentheses around each one: <code>(alt &gt; 1000) &amp; (alt &lt; 8000)</code>.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+alt = np.array([0, 2500, 5000, 7500, 10000])   # m
+T = 288.15 - 0.0065 * alt                      # K, standard-atmosphere temperature
+
+high = alt &gt; 5000
+print(high)                                    # True/False for each element
+print(T[high])                                 # temperatures where altitude &gt; 5000 m
+print(np.where(T &lt; 260, "below 260 K", "ok"))  # pick a value element by element</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[False False False  True  True]
+[239.4  223.15]
+['ok' 'ok' 'below 260 K' 'below 260 K' 'below 260 K']</pre></div>
+
+      <h3 id="broadcasting">Broadcasting</h3>
+      <p>NumPy can combine arrays of different shapes by stretching a dimension of size 1 to match the other array. This is called <strong>broadcasting</strong>. A common use is building a table of results: a column of densities times a row of speeds gives every combination, with no loops.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+V = np.array([50, 100, 150])        # shape (3,): three speeds, m/s
+rho = np.array([[1.225],            # shape (2, 1): two densities, kg/m^3
+                [0.736]])           #   sea level and 5 km
+
+q = 0.5 * rho * V**2                # shape (2, 3): every density with every speed
+print(q.shape)
+print(q)</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>(2, 3)
+[[ 1531.25  6125.   13781.25]
+ [  920.    3680.    8280.  ]]</pre></div>
+      <p>If the shapes can't be matched, NumPy raises <code>ValueError: operands could not be broadcast together</code>. Print the <code>.shape</code> of each array to see which one is off.</p>
+
+      <h3 id="reductions">Reductions and the <code>axis</code> argument</h3>
+      <p>Functions such as <code>sum</code>, <code>mean</code>, <code>max</code>, <code>min</code> and <code>std</code> boil an array down to fewer numbers. With no <code>axis</code> they use every element. <code>axis=0</code> works down the columns (collapsing the rows), and <code>axis=1</code> works across the rows (collapsing the columns). <code>argmax</code> and <code>argmin</code> give the <em>index</em> of the largest or smallest value instead of the value itself.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+# Thrust readings in N: 3 test runs (rows) x 4 time samples (columns)
+thrust = np.array([[980, 1010, 1005,  995],
+                   [970, 1000, 1020,  990],
+                   [990, 1020, 1005, 1000]])
+
+print(thrust.mean())          # average of every reading
+print(thrust.mean(axis=0))    # collapse the rows: average at each time sample
+print(thrust.mean(axis=1))    # collapse the columns: average of each run
+print(thrust.max(axis=1))     # peak thrust of each run
+print(np.argmax(thrust[1]))   # index of the peak in run 1</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>998.75
+[ 980. 1010. 1010.  995.]
+[ 997.5   995.   1003.75]
+[1010 1020 1020]
+2</pre></div>
+
+      <h3 id="linear-algebra">Linear algebra</h3>
+      <p>The <code>@</code> operator multiplies matrices, and <code>np.linalg</code> holds the standard tools: solving linear systems, inverses, determinants, eigenvalues and norms. To solve <strong>A</strong>x = <strong>b</strong>, use <code>np.linalg.solve(A, b)</code> rather than <code>np.linalg.inv(A) @ b</code>. It is faster and more accurate. <code>np.cross</code> and <code>np.dot</code> handle the vector products used in statics and dynamics, such as moments (<strong>M</strong> = <strong>r</strong> × <strong>F</strong>).</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+# Solve the system   2x +  y = 5
+#                     x + 3y = 10
+A = np.array([[2.0, 1.0],
+              [1.0, 3.0]])
+b = np.array([5.0, 10.0])
+
+x = np.linalg.solve(A, b)
+print(x)
+print(A @ x)                       # check: should give back b
+
+# Moment of a force about the origin: M = r x F
+r = np.array([2.0, 0.0, 0.0])      # m
+F = np.array([0.0, 500.0, 0.0])    # N
+print(np.cross(r, F))              # N*m
+print(np.linalg.norm(F))           # magnitude of F, N</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[1. 3.]
+[ 5. 10.]
+[   0.    0. 1000.]
+500.0</pre></div>
+
+      <h3 id="mistakes">Common mistakes and tips</h3>
+      <ul>
+        <li><strong><code>*</code> is not matrix multiplication.</strong> <code>A * B</code> multiplies element by element; use <code>A @ B</code> for matrix multiplication.</li>
+        <li><strong>Slices are views.</strong> A slice shares memory with the original array, so changing the slice changes the original. Use <code>.copy()</code> when you need an independent array.</li>
+        <li><strong>Integer arrays drop decimals.</strong> <code>np.array([1, 2, 3])</code> stores integers, so assigning <code>2.7</code> into it stores <code>2</code>. Write <code>1.0</code>, or use <code>dtype=float</code>, when the values will become decimals.</li>
+        <li><strong>Trig functions use radians.</strong> Convert with <code>np.deg2rad</code> and <code>np.rad2deg</code>.</li>
+        <li><strong>Avoid loops over array elements.</strong> If you are looping to apply the same formula to every value, there is almost always a vectorized way that is shorter and faster.</li>
+      </ul>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2],
+              [3, 4]])
+print(A * A)     # element by element
+print(A @ A)     # matrix multiplication
+
+a = np.array([1, 2, 3])
+b = a[:2]        # a slice is a VIEW of a, not a copy
+b[0] = 99
+print(a)         # changing b changed a too!
+
+n = np.array([1, 2, 3])   # integer array
+n[0] = 2.7                # the decimal part is silently dropped
+print(n)</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[[ 1  4]
+ [ 9 16]]
+[[ 7 10]
+ [15 22]]
+[99  2  3]
+[2 2 3]</pre></div>
+
+      <h3 id="useful-functions">Useful functions</h3>
+      <p>A quick reference to the functions you will reach for most. All of them are called as <code>np.<em>name</em></code> (or as a method on an array, where shown with a dot). The <a href="https://numpy.org/doc/stable/reference/index.html" target="_blank" rel="noopener">NumPy reference ↗</a> lists everything else.</p>
+      <div class="table-wrap">
+        <table class="func-table">
+          <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Creating arrays</th></tr>
+            <tr><td><code>np.array(list)</code></td><td>Make an array from a list (or a list of lists for a matrix)</td></tr>
+            <tr><td><code>np.linspace(start, stop, n)</code></td><td><code>n</code> evenly spaced points, end included</td></tr>
+            <tr><td><code>np.arange(start, stop, step)</code></td><td>Values from <code>start</code> up to (not including) <code>stop</code></td></tr>
+            <tr><td><code>np.zeros(shape)</code>, <code>np.ones(shape)</code></td><td>Array filled with 0s or 1s, e.g. <code>np.zeros((3, 4))</code></td></tr>
+            <tr><td><code>np.zeros_like(a)</code></td><td>Array of zeros with the same shape as <code>a</code></td></tr>
+            <tr><td><code>np.eye(n)</code></td><td><code>n</code> × <code>n</code> identity matrix</td></tr>
+            <tr><td><code>np.meshgrid(x, y)</code></td><td>2-D grids from two 1-D arrays, for surface and contour plots</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Shape</th></tr>
+            <tr><td><code>a.shape</code>, <code>a.ndim</code>, <code>a.size</code></td><td>Dimensions, number of dimensions, number of elements</td></tr>
+            <tr><td><code>a.reshape(r, c)</code></td><td>Same values in a new shape</td></tr>
+            <tr><td><code>a.T</code></td><td>Transpose</td></tr>
+            <tr><td><code>a.flatten()</code></td><td>Copy of the array as 1-D</td></tr>
+            <tr><td><code>np.concatenate([a, b])</code></td><td>Join arrays end to end</td></tr>
+            <tr><td><code>np.vstack([a, b])</code>, <code>np.hstack([a, b])</code></td><td>Stack arrays as rows or side by side as columns</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Math</th></tr>
+            <tr><td><code>np.sin</code>, <code>np.cos</code>, <code>np.tan</code></td><td>Trig functions (radians)</td></tr>
+            <tr><td><code>np.arcsin</code>, <code>np.arctan2(y, x)</code></td><td>Inverse trig; <code>arctan2</code> gets the quadrant right</td></tr>
+            <tr><td><code>np.deg2rad</code>, <code>np.rad2deg</code></td><td>Convert between degrees and radians</td></tr>
+            <tr><td><code>np.sqrt</code>, <code>np.exp</code>, <code>np.log</code>, <code>np.log10</code></td><td>Square root, eˣ, natural log, base-10 log</td></tr>
+            <tr><td><code>np.abs</code>, <code>np.round(a, n)</code></td><td>Absolute value; round to <code>n</code> decimals</td></tr>
+            <tr><td><code>np.pi</code>, <code>np.e</code></td><td>The constants π and e</td></tr>
+            <tr><td><code>np.diff(a)</code>, <code>np.gradient(a, x)</code></td><td>Differences between neighbors; numerical derivative</td></tr>
+            <tr><td><code>np.cumsum(a)</code>, <code>np.trapezoid(y, x)</code></td><td>Running total; trapezoidal-rule integral (<code>np.trapz</code> in NumPy older than 2.0)</td></tr>
+            <tr><td><code>np.interp(x, xp, fp)</code></td><td>Linear interpolation in a table, e.g. atmosphere or airfoil data</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Statistics</th></tr>
+            <tr><td><code>np.sum</code>, <code>np.mean</code>, <code>np.std</code></td><td>Total, average, standard deviation (all take <code>axis=</code>)</td></tr>
+            <tr><td><code>np.min</code>, <code>np.max</code></td><td>Smallest and largest values</td></tr>
+            <tr><td><code>np.argmin</code>, <code>np.argmax</code></td><td>Index of the smallest or largest value</td></tr>
+            <tr><td><code>np.polyfit(x, y, deg)</code>, <code>np.polyval(p, x)</code></td><td>Fit a polynomial to data; evaluate it</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Linear algebra</th></tr>
+            <tr><td><code>A @ B</code></td><td>Matrix multiplication</td></tr>
+            <tr><td><code>np.dot(a, b)</code>, <code>np.cross(a, b)</code></td><td>Dot and cross products of vectors</td></tr>
+            <tr><td><code>np.linalg.solve(A, b)</code></td><td>Solve <strong>A</strong>x = <strong>b</strong></td></tr>
+            <tr><td><code>np.linalg.inv(A)</code>, <code>np.linalg.det(A)</code></td><td>Inverse and determinant</td></tr>
+            <tr><td><code>np.linalg.eig(A)</code></td><td>Eigenvalues and eigenvectors (e.g. stability modes)</td></tr>
+            <tr><td><code>np.linalg.norm(v)</code></td><td>Length (magnitude) of a vector</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Searching and sorting</th></tr>
+            <tr><td><code>np.where(cond, a, b)</code></td><td>Choose from <code>a</code> or <code>b</code> element by element</td></tr>
+            <tr><td><code>np.sort(a)</code>, <code>np.argsort(a)</code></td><td>Sorted copy; the indices that would sort it</td></tr>
+            <tr><td><code>np.any(cond)</code>, <code>np.all(cond)</code></td><td>Whether any or all elements meet a condition</td></tr>
+            <tr><td><code>np.isnan(a)</code></td><td>Find missing (NaN) values</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Saving and loading</th></tr>
+            <tr><td><code>np.loadtxt(file, delimiter=",")</code></td><td>Read a clean text or CSV file of numbers</td></tr>
+            <tr><td><code>np.genfromtxt(file, delimiter=",")</code></td><td>Like <code>loadtxt</code>, but copes with missing values</td></tr>
+            <tr><td><code>np.savetxt(file, a, delimiter=",")</code></td><td>Write an array to a text or CSV file</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -195,7 +431,7 @@ import numpy as np
 
     <nav class="pager" aria-label="Library pages">
       <a class="pager-link prev" href="index.html"><span class="pager-dir">← Previous</span><span class="pager-name">Home</span></a>
-      <a class="pager-link next" href="matplotlib.html"><span class="pager-dir">Next →</span><span class="pager-name">Matplotlib</span></a>
+      <a class="pager-link next" href="scipy.html"><span class="pager-dir">Next →</span><span class="pager-name">SciPy</span></a>
     </nav>
   </main>
 </div>
@@ -212,7 +448,7 @@ import numpy as np
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" defer></script>
-<script src="assets/js/main.js" defer></script>
-<script src="assets/js/pyrunner.js" defer></script>
+<script src="assets/js/main.js?v=2" defer></script>
+<script src="assets/js/pyrunner.js?v=2" defer></script>
 </body>
 </html>

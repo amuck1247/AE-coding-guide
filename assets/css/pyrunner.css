@@ -2,72 +2,74 @@
 
 .py-runner {
   margin: 1rem 0 2rem;
-  border: 1px solid var(--line); border-radius: var(--radius);
-  overflow: hidden; background: #fff;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
+  border: 1px solid var(--cb-line); border-radius: var(--radius);
+  overflow: hidden; background: var(--cb-out-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
 }
-.py-runner noscript { display: block; padding: 14px 16px; color: var(--ink-soft); }
+.py-runner noscript { display: block; padding: 14px 16px; color: var(--cb-label-ink); }
 
 .py-editor .CodeMirror {
   height: auto;
   font-family: var(--font-mono); font-size: .9rem; line-height: 1.55;
-  background: var(--code-bg); color: #1f2933;
+  background: var(--cb-bg); color: var(--cb-ink);
 }
 .py-editor .CodeMirror-scroll { min-height: 240px; }
-.py-editor .CodeMirror-gutters { background: var(--bg-soft); border-right: 1px solid var(--line); }
-.py-editor .CodeMirror-linenumber { color: #9aa5b1; }
-.py-editor .CodeMirror-cursor { border-left-color: var(--navy); }
+.py-editor .CodeMirror-gutters { background: var(--cb-label-bg); border-right: 1px solid var(--cb-line); }
+.py-editor .CodeMirror-linenumber { color: var(--cb-gutter); }
+.py-editor .CodeMirror-cursor { border-left-color: var(--cb-ink); }
+.py-editor .CodeMirror-selected { background: rgba(120, 150, 200, .25); }
+.py-editor .CodeMirror-focused .CodeMirror-selected { background: rgba(120, 150, 200, .35); }
+.py-editor .CodeMirror-matchingbracket { color: var(--tok-function) !important; }
 
 /* Editor colors, matching prism-theme.css */
-.py-editor .cm-comment { color: #6a737d; font-style: italic; }
-.py-editor .cm-keyword { color: #a626a4; }
-.py-editor .cm-number, .py-editor .cm-atom { color: #b45309; }
-.py-editor .cm-string { color: #0b7a3e; }
-.py-editor .cm-builtin { color: #7c3aed; }
-.py-editor .cm-def { color: #1d4f91; }
-.py-editor .cm-operator { color: #52606d; }
-.py-editor .cm-meta { color: #b45309; }
-.py-editor .cm-variable, .py-editor .cm-variable-2, .py-editor .cm-property { color: #1f2933; }
+.py-editor .cm-comment { color: var(--tok-comment); font-style: italic; }
+.py-editor .cm-keyword { color: var(--tok-keyword); }
+.py-editor .cm-number, .py-editor .cm-atom, .py-editor .cm-meta { color: var(--tok-number); }
+.py-editor .cm-string { color: var(--tok-string); }
+.py-editor .cm-builtin { color: var(--tok-builtin); }
+.py-editor .cm-def { color: var(--tok-function); }
+.py-editor .cm-operator, .py-editor .cm-punctuation { color: var(--tok-punct); }
+.py-editor .cm-variable, .py-editor .cm-variable-2, .py-editor .cm-property { color: var(--cb-ink); }
 
 .py-fallback {
   display: block; width: 100%; min-height: 260px; resize: vertical;
   border: 0; padding: 14px 16px; tab-size: 4;
-  font: .9rem/1.55 var(--font-mono); background: var(--code-bg); color: var(--ink);
+  font: .9rem/1.55 var(--font-mono); background: var(--cb-bg); color: var(--cb-ink);
 }
 
 .py-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 10px 12px;
-  background: var(--bg-soft);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--cb-label-bg);
+  border-top: 1px solid var(--cb-line); border-bottom: 1px solid var(--cb-line);
 }
 .btn {
   font: 600 .92rem var(--font-body);
   padding: 6px 14px; border-radius: 4px; cursor: pointer;
-  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  border: 1px solid var(--cb-btn-line); background: var(--cb-btn-bg); color: var(--cb-ink);
 }
-.btn:hover { border-color: #b9c4d0; }
-.btn-run { background: var(--navy); border-color: var(--navy); color: #fff; }
-.btn-run:hover { background: var(--navy-2); border-color: var(--navy-2); }
+.btn:hover { border-color: var(--cb-gutter); }
+.btn-run { background: #c84b00; border-color: #c84b00; color: #fff; }
+.btn-run:hover { background: #b04200; border-color: #b04200; }
 .btn:disabled { opacity: .6; cursor: progress; }
-.py-status { font-size: .88rem; color: var(--ink-soft); }
-.py-hint { margin-left: auto; font-size: .8rem; color: var(--ink-soft); }
+.py-status { font-size: .88rem; color: var(--cb-label-ink); }
+.py-hint { margin-left: auto; font-size: .8rem; color: var(--cb-label-ink); }
 @media (max-width: 520px) { .py-hint { display: none; } }
 
 .py-output-label {
   padding: 4px 12px;
   font: 700 .74rem var(--font-body); letter-spacing: .07em; text-transform: uppercase;
-  color: var(--navy); background: var(--bg-tint); border-bottom: 1px solid #cdd8e6;
+  color: var(--cb-out-label-ink); background: var(--cb-out-label-bg); border-bottom: 1px solid var(--cb-out-line);
 }
 .py-output {
   min-height: 3.5em; max-height: 640px; overflow: auto;
   padding: 12px 16px;
-  font: .88rem/1.5 var(--font-mono);
+  font: .88rem/1.5 var(--font-mono); color: var(--cb-ink);
   white-space: pre-wrap; word-break: break-word;
 }
 .py-output img {
   display: block; max-width: 100%; margin: 8px 0;
-  border: 1px solid var(--line); border-radius: 4px; background: #fff;
+  border: 1px solid var(--cb-line); border-radius: 4px; background: #fff;
 }
-.out-stderr { color: #b42318; }
-.out-muted { color: var(--ink-soft); font-style: italic; }
+.out-stderr { color: var(--cb-error); }
+.out-muted { color: var(--cb-label-ink); font-style: italic; }

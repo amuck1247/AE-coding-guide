@@ -1,15 +1,15 @@
 # AE Python Refresher
 
-A static website that reviews the Python libraries used in Aerospace Engineering coursework at UIUC: NumPy, Matplotlib, SciPy, and pandas. It's plain HTML, CSS, and JavaScript, with no build step and no framework.
+A static website that reviews the Python libraries used in Aerospace Engineering coursework at UIUC: NumPy, SciPy, pandas, and Matplotlib. It's plain HTML, CSS, and JavaScript, with no build step and no framework.
 
 ## Folder layout
 
 ```
 index.html                 Home page
-numpy.html                 One page per library
-matplotlib.html
+numpy.html                 One page per library, in site order
 scipy.html
 pandas.html
+matplotlib.html
 _library-template.html     Blank library page: copy it to add a new library
 assets/
   css/style.css            Layout, colors, fonts (colors live in :root at the top)
@@ -46,11 +46,10 @@ Placeholders show up with a **yellow highlight** in the browser. To find them al
 
 Each library page has these sections, in order:
 
-1. **Explanation**: paragraphs plus an optional code example with its output.
-2. **Uses in AE**: a grid of `use-card`s. Copy or delete cards as needed.
-3. **Tutorial: Worked Class Problem**: the problem box, Setup, Steps, and Result.
-4. **Key Takeaways**
-5. **Try It Yourself**: the in-browser Python editor.
+1. **Explanation**: what the library is, the core ideas (each an `<h3>` with a code example and its output), common mistakes, and a **Useful functions** table (`<table class="func-table">`, see `numpy.html`).
+2. **Tutorial: Worked Class Problem**: the problem box, Setup, Steps, and Result.
+3. **Key Takeaways**
+4. **Try It Yourself**: the in-browser Python editor.
 
 The **"On this page"** sidebar is built automatically from the `<h2>` and `<h3>` headings, so you never need to edit it.
 
@@ -111,7 +110,7 @@ rho = 1.225   # kg/m^3
 2. **Fill in** the placeholders, including the `<title>`, the import line, the docs link, `data-packages`, and the "Library N of N" line.
 3. **Add it to the top navigation** on every page (`index.html` and each library page). Find this list:
    ```html
-   <li><a href="pandas.html">pandas</a></li>
+   <li><a href="matplotlib.html">Matplotlib</a></li>
    ```
    and add a line below it:
    ```html
@@ -124,7 +123,10 @@ rho = 1.225   # kg/m^3
 
 ## Changing the look
 
-- Colors and fonts: edit the `:root` block at the top of `assets/css/style.css`.
+Each page loads the CSS and JS files with a version tag, like `style.css?v=2`. After changing a CSS or JS file, raise the number on every page (search for `?v=`) so visitors' browsers fetch the new file instead of an old saved copy.
+
+- Colors and fonts: edit the `:root` block at the top of `assets/css/style.css`. The site is dark; the `--cb-*` and `--tok-*` variables are the code-block colors, with the light set in `:root[data-code="light"]` just below.
+- The **Light code / Dark code** button in the header switches code blocks (and the Try It editor) between the two sets. The choice is saved in the visitor's browser.
 - Site name: edit the `brand` link in each page's header ("AE Python Refresher").
 
 ## Publishing on GitHub Pages

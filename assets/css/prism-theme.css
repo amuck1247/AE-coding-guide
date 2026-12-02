@@ -1,16 +1,15 @@
-/* Light, academic syntax-highlighting colors for Prism.js code blocks.
-   The same colors are reused for the "Try it yourself" editor in pyrunner.css. */
+/* Syntax-highlighting colors for Prism.js code blocks.
+   The colors are variables (--tok-*) defined in style.css, with a dark set
+   and a light set; the "Code" button in the header switches between them.
+   The "Try it yourself" editor uses the same variables (pyrunner.css). */
 
-code[class*="language-"], pre[class*="language-"] { color: #1f2933; text-shadow: none; }
+code[class*="language-"], pre[class*="language-"] { color: var(--cb-ink); text-shadow: none; }
 
-.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6a737d; font-style: italic; }
-.token.punctuation { color: #52606d; }
-.token.keyword, .token.important { color: #a626a4; }
-.token.boolean, .token.number, .token.constant { color: #b45309; }
-.token.string, .token.char, .token.triple-quoted-string { color: #0b7a3e; }
-.token.string-interpolation .interpolation { color: #1f2933; }
-.token.function { color: #1d4f91; }
-.token.builtin, .token.class-name { color: #7c3aed; }
-.token.operator { color: #52606d; }
-.token.decorator, .token.annotation { color: #b45309; }
-.token.variable { color: #1f2933; }
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--tok-comment); font-style: italic; }
+.token.punctuation, .token.operator { color: var(--tok-punct); }
+.token.keyword, .token.important { color: var(--tok-keyword); }
+.token.boolean, .token.number, .token.constant, .token.decorator, .token.annotation { color: var(--tok-number); }
+.token.string, .token.char, .token.triple-quoted-string { color: var(--tok-string); }
+.token.string-interpolation .interpolation, .token.variable { color: var(--cb-ink); }
+.token.function { color: var(--tok-function); }
+.token.builtin, .token.class-name { color: var(--tok-builtin); }

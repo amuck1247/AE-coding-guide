@@ -4,6 +4,7 @@
    - Placeholder highlighting for [YOUR CONTENT: ...]
    - Copy buttons on code blocks
    - Mobile menu toggle
+   - Light/dark code block toggle ("Code" button in the header)
    - "On this page" contents, built from the page's h2/h3 headings
    ========================================================================== */
 (function () {
@@ -91,7 +92,32 @@
     });
   }
 
-  // 5. "On this page" contents
+  // 5. Light/dark code blocks. The choice is saved in this browser; a small
+  //    script in each page's <head> applies it before the page draws.
+  var headerInner = document.querySelector(".header-inner");
+  if (headerInner) {
+    var root = document.documentElement;
+    var ct = document.createElement("button");
+    ct.type = "button";
+    ct.className = "code-toggle";
+    var syncToggle = function () {
+      var light = root.getAttribute("data-code") === "light";
+      ct.innerHTML = '<span class="ct-icon" aria-hidden="true">' + (light ? "☾" : "☀") + '</span>' +
+        '<span class="ct-word">' + (light ? "Dark code" : "Light code") + '</span>';
+      ct.setAttribute("aria-label", light ? "Switch code blocks to dark" : "Switch code blocks to light");
+      ct.title = ct.getAttribute("aria-label");
+    };
+    ct.addEventListener("click", function () {
+      var next = root.getAttribute("data-code") === "light" ? "dark" : "light";
+      root.setAttribute("data-code", next);
+      try { localStorage.setItem("codeTheme", next); } catch (e) { /* private mode */ }
+      syncToggle();
+    });
+    syncToggle();
+    headerInner.appendChild(ct);
+  }
+
+  // 6. "On this page" contents
   var tocList = document.getElementById("toc-list");
   var content = document.querySelector(".content");
   if (!tocList || !content) return;
