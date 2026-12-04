@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SymPy · AE Python Refresher</title>
+<meta name="description" content="SymPy: explanation, uses in Aerospace Engineering, and a worked class problem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/prism-theme.css?v=2">
+<script>try{var t=localStorage.getItem("codeTheme");if(t)document.documentElement.setAttribute("data-code",t)}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/css/pyrunner.css?v=2">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">AE Python <span>Refresher</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="numpy.html">NumPy</a></li>
+        <li><a href="sympy.html" aria-current="page">SymPy</a></li>
+        <li><a href="pandas.html">pandas</a></li>
+        <li><a href="matplotlib.html">Matplotlib</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="page-layout">
+  <!-- "On this page" list is built automatically from the h2/h3 headings below -->
+  <aside class="toc" aria-label="On this page">
+    <details open>
+      <summary>On this page</summary>
+      <nav><ol id="toc-list"></ol></nav>
+    </details>
+  </aside>
+
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> › SymPy</nav>
+
+    <header class="page-header">
+      <p class="eyebrow">Library 2 of 4</p>
+      <h1>SymPy</h1>
+      <p class="lead">Algebra, calculus and equation solving with symbols: the math you do on paper, checked and done in code.</p>
+      <div class="meta-row">
+        <code class="import-line">import sympy as sp</code>
+        <a class="ext-link" href="https://docs.sympy.org/latest/" target="_blank" rel="noopener">Official documentation ↗</a>
+      </div>
+    </header>
+
+    <!-- ================= EXPLANATION ================= -->
+    <section>
+      <h2 id="explanation">Explanation</h2>
+      <p>SymPy (<em>Symbolic Python</em>) does math with <strong>symbols</strong> instead of numbers. NumPy works with numbers and gives decimal answers. SymPy works with variables like <code>x</code>, <code>rho</code> and <code>V</code> and gives exact formulas, much like working a problem out on paper. If you have used MATLAB's Symbolic Math Toolbox, Mathematica or a CAS calculator, SymPy is the Python version.</p>
+      <p>Use it to check your algebra, rearrange an equation for a different variable, take a derivative or integral you don't want to do by hand, or solve a differential equation in closed form. When you need numbers for a plot, you can turn any SymPy formula into a fast NumPy function.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import sympy as sp
+
+print(np.sqrt(8))                     # NumPy: a decimal approximation
+print(sp.sqrt(8))                     # SymPy: the exact answer
+
+x = sp.symbols('x')
+print(sp.diff(x**3 * sp.sin(x), x))   # a derivative, worked out like on paper</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>2.8284271247461903
+2*sqrt(2)
+x**3*cos(x) + 3*x**2*sin(x)</pre></div>
+      <p>The rest of this section covers the ideas you will use most: making symbols, simplifying, substituting numbers, solving equations, calculus, differential equations, matrices, and handing results over to NumPy.</p>
+
+      <h3 id="symbols">Symbols and expressions</h3>
+      <p>Before you can use a variable, you have to tell SymPy it is a symbol with <code>sp.symbols</code>. After that, ordinary Python operators build <strong>expressions</strong>: formulas SymPy can work on. Adding <code>positive=True</code> tells SymPy the symbols are positive real numbers, as density, speed and area always are. This lets it simplify things like √(V²) to V. SymPy also cancels common terms for you, and it keeps constants such as π and √2 exact instead of turning them into decimals.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+rho, V, S, C_L = sp.symbols('rho V S C_L', positive=True)
+
+L = sp.Rational(1, 2) * rho * V**2 * S * C_L   # lift equation, L = 1/2 rho V^2 S C_L
+print(L)
+print(L / (rho * V**2))                        # SymPy cancels terms automatically
+print(2 * L / (rho * V**2 * S))                # rearranged for C_L
+print(sp.pi, sp.E, sp.sqrt(2))                 # exact constants, not decimals</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>C_L*S*V**2*rho/2
+C_L*S/2
+C_L
+pi E sqrt(2)</pre></div>
+      <p>The Python variable name (<code>rho</code>) and the name in quotes (<code>'rho'</code>) are separate things. Keep them the same so you don't confuse yourself. In Jupyter, <code>sp.init_printing()</code> shows expressions as typeset math instead of plain text.</p>
+
+      <h3 id="simplifying">Simplifying and rearranging</h3>
+      <p>SymPy does not rewrite an expression unless you ask it to. <code>expand</code> multiplies everything out, and <code>factor</code> does the reverse. <code>simplify</code> tries many rules and returns the simplest form it finds. It is the one to try first, but it can be slow on large expressions. There are also more specific tools, such as <code>expand_trig</code> for trig identities.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+x, theta = sp.symbols('x theta')
+
+print(sp.expand((x + 2)**2))                         # multiply out
+print(sp.factor(x**2 - 4))                           # the reverse of expand
+print(sp.simplify((x**2 - 1) / (x - 1)))             # cancel a common factor
+print(sp.simplify(sp.sin(theta)**2 + sp.cos(theta)**2))
+print(sp.expand_trig(sp.sin(2*theta)))               # double-angle identity</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>x**2 + 4*x + 4
+(x - 2)*(x + 2)
+x + 1
+1
+2*sin(theta)*cos(theta)</pre></div>
+
+      <h3 id="substituting">Substituting values</h3>
+      <p><code>.subs()</code> replaces symbols with numbers or with other expressions. Pass a dictionary to replace several at once. <code>.evalf()</code> turns an exact result into a decimal, and <code>.evalf(n)</code> gives <code>n</code> significant figures. A good habit is to derive the general formula first and substitute numbers only at the end. That way you can check units and limiting cases along the way.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+rho, V, S, C_L = sp.symbols('rho V S C_L', positive=True)
+L = sp.Rational(1, 2) * rho * V**2 * S * C_L
+
+values = {rho: 1.225, V: 60, S: 16.2, C_L: 0.5}   # kg/m^3, m/s, m^2, -
+print(L.subs(values))                             # N
+print(L.subs(V, 2*V))                             # swap in an expression: double the speed
+print(sp.pi.evalf(6))                             # 6 significant figures
+print(sp.sqrt(2).evalf())                         # default: 15 significant figures</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>17860.5000000000
+2*C_L*S*V**2*rho
+3.14159
+1.41421356237310</pre></div>
+
+      <h3 id="solving">Solving equations</h3>
+      <p>Write an equation with <code>sp.Eq(left, right)</code>, then call <code>sp.solve(equation, variable)</code>. If you pass a plain expression instead of an equation, SymPy assumes it equals zero. <code>solve</code> always returns a <strong>list</strong>, because an equation can have more than one solution. Use <code>[0]</code> to take the first one. Here the lift equation is rearranged to give the stall speed. Because <code>V</code> was declared positive, SymPy leaves out the negative root.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+W, rho, S, C_Lmax, V = sp.symbols('W rho S C_Lmax V', positive=True)
+
+# Stall: lift equals weight at the maximum lift coefficient
+lift_eq = sp.Eq(W, sp.Rational(1, 2) * rho * V**2 * S * C_Lmax)
+V_stall = sp.solve(lift_eq, V)
+print(V_stall)                                   # solve() returns a list
+
+V_s = V_stall[0]
+print(V_s.subs({W: 10700, rho: 1.225, S: 16.2, C_Lmax: 1.6}).evalf(4))   # m/s
+
+t = sp.symbols('t')                              # no assumptions: both roots
+print(sp.solve(t**2 - 5*t + 6, t))
+
+x, y = sp.symbols('x y')                         # a system: a list of equations
+print(sp.solve([2*x + y - 5, x + 3*y - 10], [x, y]))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[sqrt(2)*sqrt(W)/(sqrt(C_Lmax)*sqrt(S)*sqrt(rho))]
+25.96
+[2, 3]
+{x: 1, y: 3}</pre></div>
+      <p>For a system of equations, <code>solve</code> returns a dictionary that maps each unknown to its value. If SymPy can't find a formula (many real engineering equations have none), use <code>sp.nsolve</code> for a numerical answer near a starting guess.</p>
+
+      <h3 id="calculus">Calculus</h3>
+      <p><code>sp.diff</code> takes derivatives, <code>sp.integrate</code> does indefinite and definite integrals, and <code>sp.limit</code> evaluates limits. A classic aircraft performance result shows how they work together. Start from the drag polar C<sub>D</sub> = C<sub>D0</sub> + kC<sub>L</sub>², differentiate L/D with respect to C<sub>L</sub>, set the derivative to zero, and you get the lift coefficient for maximum L/D and the value of that maximum.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+C_L, C_D0, k = sp.symbols('C_L C_D0 k', positive=True)
+
+C_D = C_D0 + k*C_L**2                  # drag polar
+LD = C_L / C_D                         # lift-to-drag ratio
+
+dLD = sp.diff(LD, C_L)                 # d(L/D)/dC_L
+CL_best = sp.solve(dLD, C_L)           # set the derivative to zero
+print(CL_best)
+print(sp.simplify(LD.subs(C_L, CL_best[0])))   # the maximum L/D
+
+x = sp.symbols('x')
+print(sp.integrate(x**2, x))           # indefinite (SymPy leaves off the + C)
+print(sp.integrate(x**2, (x, 0, 3)))   # definite, from 0 to 3
+print(sp.limit(sp.sin(x)/x, x, 0))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[sqrt(C_D0)/sqrt(k)]
+1/(2*sqrt(C_D0)*sqrt(k))
+x**3/3
+9
+1</pre></div>
+      <p>Higher derivatives work the same way: <code>sp.diff(f, x, 2)</code> is the second derivative. For partial derivatives, pass the variable you want, as in <code>sp.diff(f, y)</code>.</p>
+
+      <h3 id="odes">Differential equations</h3>
+      <p>To solve an ODE, make the unknown function with <code>sp.Function</code>, write the equation with <code>sp.Eq</code>, and call <code>sp.dsolve</code>. Pass initial conditions as a dictionary with <code>ics=</code>. Without them, the answer contains constants <code>C1</code>, <code>C2</code>, …. Here are a falling object with linear drag, which approaches a terminal velocity, and an undamped spring-mass system, which oscillates.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+t = sp.symbols('t')
+g, c, m = sp.symbols('g c m', positive=True)
+v = sp.Function('v')
+
+# Falling object with linear drag:  dv/dt = g - (c/m) v,  v(0) = 0
+ode = sp.Eq(v(t).diff(t), g - (c/m) * v(t))
+sol = sp.dsolve(ode, v(t), ics={v(0): 0})
+print(sol)
+print(sp.limit(sol.rhs, t, sp.oo))     # terminal velocity as t goes to infinity
+
+# Undamped spring-mass system:  x'' + w^2 x = 0  (no initial conditions)
+w = sp.symbols('omega', positive=True)
+x = sp.Function('x')
+print(sp.dsolve(x(t).diff(t, 2) + w**2 * x(t), x(t)))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>Eq(v(t), g*m/c - g*m*exp(-c*t/m)/c)
+g*m/c
+Eq(x(t), C1*sin(omega*t) + C2*cos(omega*t))</pre></div>
+      <p><code>dsolve</code> returns an equation. Use <code>.rhs</code> (right-hand side) to get the solution itself as an expression. <code>sp.oo</code> (two lowercase o's) is infinity. Many real ODEs, such as a trajectory with quadratic drag, have no closed-form solution. For those you need a numerical solver.</p>
+
+      <h3 id="matrices">Matrices</h3>
+      <p><code>sp.Matrix</code> works like a NumPy array, but its entries can be symbols. Use <code>*</code> to multiply matrices (with NumPy arrays you would use <code>@</code>). <code>.T</code>, <code>.det()</code>, <code>.inv()</code>, <code>.eigenvals()</code> and <code>.charpoly()</code> give exact symbolic results. This is useful for checking rotation matrices or finding the characteristic equation of a system.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+theta = sp.symbols('theta')
+R = sp.Matrix([[sp.cos(theta), -sp.sin(theta)],
+               [sp.sin(theta),  sp.cos(theta)]])   # 2-D rotation matrix
+
+print(sp.simplify(R.det()))           # rotation matrices have det = 1
+print(sp.simplify(R * R.T))           # and R R^T = identity
+print(R * sp.Matrix([1, 0]))          # rotate the x unit vector
+
+k, m = sp.symbols('k m', positive=True)
+A = sp.Matrix([[0, 1],
+               [-k/m, 0]])            # spring-mass system in state-space form
+lam = sp.symbols('lambda')
+print(A.charpoly(lam).as_expr())      # characteristic polynomial
+print(A.eigenvals())                  # {eigenvalue: multiplicity}</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>1
+Matrix([[1, 0], [0, 1]])
+Matrix([[cos(theta)], [sin(theta)]])
+k/m + lambda**2
+{-I*sqrt(k)/sqrt(m): 1, I*sqrt(k)/sqrt(m): 1}</pre></div>
+      <p><code>I</code> is SymPy's imaginary unit. Purely imaginary eigenvalues ±i√(k/m) mean the system oscillates without decaying, at the natural frequency ω<sub>n</sub> = √(k/m).</p>
+
+      <h3 id="lambdify">From SymPy to NumPy</h3>
+      <p>Evaluating a SymPy expression with <code>.subs()</code> one value at a time is slow. <code>sp.lambdify</code> turns an expression into an ordinary Python function that uses NumPy, so you can evaluate it on a whole array at once and pass the result to Matplotlib. A common workflow is to derive the formula with SymPy, <code>lambdify</code> it, and then compute and plot with NumPy.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import sympy as sp
+
+C_L, C_D0, k = sp.symbols('C_L C_D0 k')
+LD = C_L / (C_D0 + k*C_L**2)
+
+LD_func = sp.lambdify((C_L, C_D0, k), LD, 'numpy')   # symbolic -&gt; NumPy function
+
+CL_vals = np.linspace(0, 1.2, 4)                     # [0, 0.4, 0.8, 1.2]
+print(np.round(LD_func(CL_vals, 0.025, 0.045), 2))   # L/D at every C_L at once</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>[ 0.   12.42 14.87 13.36]</pre></div>
+      <p>The first argument lists the symbols in the order the new function will take them. Here that is <code>LD_func(C_L, C_D0, k)</code>.</p>
+
+      <h3 id="mistakes">Common mistakes and tips</h3>
+      <ul>
+        <li><strong><code>1/2</code> becomes <code>0.5</code>.</strong> Python works out <code>1/2</code> before SymPy ever sees it, so your exact formula picks up a decimal. Use <code>sp.Rational(1, 2)</code>, or write <code>x/2</code>.</li>
+        <li><strong><code>=</code> and <code>==</code> don't make equations.</strong> <code>=</code> assigns a Python variable, and <code>==</code> checks whether two expressions are written exactly the same way. Use <code>sp.Eq(left, right)</code> for an equation.</li>
+        <li><strong>Test equality with <code>simplify</code>.</strong> <code>(x + 1)**2 == x**2 + 2*x + 1</code> is <code>False</code> because the two are written differently. Check <code>sp.simplify(a - b) == 0</code> instead.</li>
+        <li><strong>Don't mix <code>np.</code> and <code>sp.</code> functions.</strong> <code>np.sin(x)</code> on a SymPy symbol raises a <code>TypeError</code>. Use <code>sp.sin</code>, <code>sp.exp</code>, <code>sp.sqrt</code> and <code>sp.pi</code> in symbolic work, and <code>lambdify</code> when you want NumPy.</li>
+        <li><strong><code>solve</code> returns a list.</strong> Take the solution you need with <code>[0]</code> (or a key, for systems) before you use it.</li>
+        <li><strong>Getting a plain number.</strong> Results such as <code>sqrt(2)</code> are still SymPy objects. Use <code>.evalf()</code> to see a decimal, and <code>float(...)</code> to get a normal Python number.</li>
+      </ul>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import sympy as sp
+
+x = sp.symbols('x')
+
+print(1/2 * x)                    # Python does 1/2 first, so you get a decimal
+print(sp.Rational(1, 2) * x)      # an exact fraction
+
+print(x**2 == 4)                  # == checks if two expressions look identical
+print(sp.solve(sp.Eq(x**2, 4), x))
+
+a = (x + 1)**2
+b = x**2 + 2*x + 1
+print(a == b)                     # False: same math, written differently
+print(sp.simplify(a - b) == 0)    # the right way to test if they are equal
+
+print(float(sp.sqrt(2)))          # convert to a plain Python number</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>0.5*x
+x/2
+False
+[-2, 2]
+False
+True
+1.4142135623730951</pre></div>
+
+      <h3 id="useful-functions">Useful functions</h3>
+      <p>A quick reference to the functions you will reach for most. All of them are called as <code>sp.<em>name</em></code> (or as a method on an expression or matrix, where shown with a dot). The <a href="https://docs.sympy.org/latest/reference/index.html" target="_blank" rel="noopener">SymPy reference ↗</a> lists everything else.</p>
+      <div class="table-wrap">
+        <table class="func-table">
+          <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Symbols and numbers</th></tr>
+            <tr><td><code>sp.symbols('x y z')</code></td><td>Make one or more symbols; add <code>positive=True</code> or <code>real=True</code> for assumptions</td></tr>
+            <tr><td><code>sp.Function('f')</code></td><td>An unknown function <code>f(t)</code>, for differential equations</td></tr>
+            <tr><td><code>sp.Rational(a, b)</code></td><td>The exact fraction a/b</td></tr>
+            <tr><td><code>sp.pi</code>, <code>sp.E</code>, <code>sp.I</code>, <code>sp.oo</code></td><td>π, e, the imaginary unit, and infinity</td></tr>
+            <tr><td><code>sp.sin</code>, <code>sp.cos</code>, <code>sp.exp</code>, <code>sp.log</code>, <code>sp.sqrt</code></td><td>Symbolic math functions (use these, not the <code>np.</code> versions)</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Algebra</th></tr>
+            <tr><td><code>sp.simplify(expr)</code></td><td>Try to find the simplest form</td></tr>
+            <tr><td><code>sp.expand(expr)</code>, <code>sp.factor(expr)</code></td><td>Multiply out; factor back into products</td></tr>
+            <tr><td><code>sp.collect(expr, x)</code></td><td>Group terms by powers of <code>x</code></td></tr>
+            <tr><td><code>sp.cancel(expr)</code>, <code>sp.apart(expr, x)</code></td><td>Cancel common factors in a fraction; partial fractions</td></tr>
+            <tr><td><code>sp.trigsimp(expr)</code>, <code>sp.expand_trig(expr)</code></td><td>Simplify or expand using trig identities</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Substituting and evaluating</th></tr>
+            <tr><td><code>expr.subs(x, value)</code>, <code>expr.subs({x: 1, y: 2})</code></td><td>Replace symbols with numbers or other expressions</td></tr>
+            <tr><td><code>expr.evalf(n)</code></td><td>Decimal value to <code>n</code> significant figures</td></tr>
+            <tr><td><code>float(expr)</code></td><td>Convert a numeric result to a plain Python number</td></tr>
+            <tr><td><code>sp.lambdify(vars, expr, 'numpy')</code></td><td>Turn an expression into a fast NumPy function</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Solving</th></tr>
+            <tr><td><code>sp.Eq(left, right)</code></td><td>Make an equation</td></tr>
+            <tr><td><code>sp.solve(eq, x)</code></td><td>Solve for <code>x</code>; returns a list (or a dictionary for systems)</td></tr>
+            <tr><td><code>sp.solve([eq1, eq2], [x, y])</code></td><td>Solve a system of equations</td></tr>
+            <tr><td><code>sp.nsolve(eq, x, guess)</code></td><td>Numerical solution near a starting guess, when no formula exists</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Calculus</th></tr>
+            <tr><td><code>sp.diff(f, x)</code>, <code>sp.diff(f, x, 2)</code></td><td>First and second derivative (or partial derivative)</td></tr>
+            <tr><td><code>sp.integrate(f, x)</code></td><td>Indefinite integral (no + C)</td></tr>
+            <tr><td><code>sp.integrate(f, (x, a, b))</code></td><td>Definite integral from <code>a</code> to <code>b</code></td></tr>
+            <tr><td><code>sp.limit(f, x, a)</code></td><td>Limit as <code>x</code> approaches <code>a</code></td></tr>
+            <tr><td><code>sp.series(f, x, a, n)</code></td><td>Taylor series about <code>a</code>, e.g. small-angle approximations</td></tr>
+            <tr><td><code>sp.dsolve(ode, f(t), ics={...})</code></td><td>Solve an ordinary differential equation</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Matrices</th></tr>
+            <tr><td><code>sp.Matrix([[a, b], [c, d]])</code></td><td>Make a matrix; <code>sp.Matrix([x, y])</code> makes a column vector</td></tr>
+            <tr><td><code>A * B</code>, <code>A.T</code></td><td>Matrix multiplication; transpose</td></tr>
+            <tr><td><code>A.det()</code>, <code>A.inv()</code></td><td>Determinant and inverse</td></tr>
+            <tr><td><code>A.eigenvals()</code>, <code>A.eigenvects()</code></td><td>Eigenvalues and eigenvectors</td></tr>
+            <tr><td><code>A.charpoly(lam)</code></td><td>Characteristic polynomial (stability analysis)</td></tr>
+            <tr><td><code>sp.eye(n)</code>, <code>sp.zeros(r, c)</code></td><td>Identity matrix; matrix of zeros</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Displaying</th></tr>
+            <tr><td><code>sp.init_printing()</code></td><td>Show typeset math in Jupyter</td></tr>
+            <tr><td><code>sp.pprint(expr)</code></td><td>Draw an expression as text-art math in a terminal</td></tr>
+            <tr><td><code>sp.latex(expr)</code></td><td>LaTeX code for an expression, for reports</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TUTORIAL ================= -->
+    <section>
+      <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
+      <div class="problem-box">
+        <p class="problem-label">Problem · <span>[YOUR CONTENT: Course number and topic]</span></p>
+        <p>[YOUR CONTENT: Full problem statement]</p>
+        <p><strong>Given:</strong></p>
+        <ul>
+          <li>[YOUR CONTENT: Given value, with units]</li>
+          <li>[YOUR CONTENT: Given value, with units]</li>
+        </ul>
+        <p><strong>Find:</strong> [YOUR CONTENT: What the problem asks for]</p>
+      </div>
+
+      <h3 id="setup">Setup</h3>
+      <p>[YOUR CONTENT: Imports and given values]</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import sympy as sp
+
+# [YOUR CONTENT: Given values from the problem statement]</code></pre></div>
+
+        <!-- ===== STEP 1 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
+        <div class="step">
+          <h3>Step 1: [YOUR CONTENT: Step 1 title]</h3>
+          <p>[YOUR CONTENT: Explain what this step does and why]</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 1 code]</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 1]</pre></div>
+          <!-- Optional figure instead of / in addition to text output:
+          <figure class="output-figure">
+            <img src="assets/img/your-figure.png" alt="Describe the figure">
+            <figcaption>Figure caption</figcaption>
+          </figure>
+          -->
+        </div>
+
+        <!-- ===== STEP 2 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
+        <div class="step">
+          <h3>Step 2: [YOUR CONTENT: Step 2 title]</h3>
+          <p>[YOUR CONTENT: Explain what this step does and why]</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 2 code]</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 2]</pre></div>
+          <!-- Optional figure instead of / in addition to text output:
+          <figure class="output-figure">
+            <img src="assets/img/your-figure.png" alt="Describe the figure">
+            <figcaption>Figure caption</figcaption>
+          </figure>
+          -->
+        </div>
+
+        <!-- ===== STEP 3 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
+        <div class="step">
+          <h3>Step 3: [YOUR CONTENT: Step 3 title]</h3>
+          <p>[YOUR CONTENT: Explain what this step does and why]</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 3 code]</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 3]</pre></div>
+          <!-- Optional figure instead of / in addition to text output:
+          <figure class="output-figure">
+            <img src="assets/img/your-figure.png" alt="Describe the figure">
+            <figcaption>Figure caption</figcaption>
+          </figure>
+          -->
+        </div>
+
+      <h3 id="result">Result</h3>
+      <div class="result-box">
+        <p><strong>Answer:</strong> [YOUR CONTENT: Final answer, with units]</p>
+        <p>[YOUR CONTENT: How to interpret the result / sanity check]</p>
+      </div>
+    </section>
+
+    <!-- ================= KEY TAKEAWAYS ================= -->
+    <section>
+      <h2 id="takeaways">Key Takeaways</h2>
+      <ul class="takeaways">
+        <li>[YOUR CONTENT: Takeaway]</li>
+        <li>[YOUR CONTENT: Takeaway]</li>
+        <li>[YOUR CONTENT: Takeaway]</li>
+      </ul>
+    </section>
+
+    <!-- ================= TRY IT YOURSELF ================= -->
+    <section>
+      <h2 id="try-it">Try It Yourself</h2>
+      <p>[YOUR CONTENT: Instructions for the exercise below]</p>
+      <!-- The code between the <script> tags is the starter code students see.
+           Write it as normal Python; indentation is cleaned up automatically. -->
+      <div class="py-runner" data-packages="sympy numpy" data-files="">
+        <script type="text/x-python" class="py-starter">
+# [YOUR CONTENT: Exercise prompt — describe what students should do]
+# Hint: [YOUR CONTENT: Hint]
+
+import numpy as np
+import sympy as sp
+
+# TODO: [YOUR CONTENT: Task 1]
+
+
+# TODO: [YOUR CONTENT: Task 2]
+
+        </script>
+        <noscript>Turn on JavaScript to run Python in this box.</noscript>
+      </div>
+      <p class="runner-note"><small>Code runs entirely in your browser. The first run downloads Python, which can take a few seconds.</small></p>
+    </section>
+
+    <nav class="pager" aria-label="Library pages">
+      <a class="pager-link prev" href="numpy.html"><span class="pager-dir">← Previous</span><span class="pager-name">NumPy</span></a>
+      <a class="pager-link next" href="pandas.html"><span class="pager-dir">Next →</span><span class="pager-name">pandas</span></a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>[YOUR CONTENT: Course name, author, and contact information]</p>
+    <p>A Python refresher for Aerospace Engineering students at the University of Illinois Urbana-Champaign.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" defer></script>
+<script src="assets/js/main.js?v=2" defer></script>
+<script src="assets/js/pyrunner.js?v=2" defer></script>
+</body>
+</html>

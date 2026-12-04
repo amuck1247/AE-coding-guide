@@ -1,13 +1,13 @@
 # AE Python Refresher
 
-A static website that reviews the Python libraries used in Aerospace Engineering coursework at UIUC: NumPy, SciPy, pandas, and Matplotlib. It's plain HTML, CSS, and JavaScript, with no build step and no framework.
+A static website that reviews the Python libraries used in Aerospace Engineering coursework at UIUC: NumPy, SymPy, pandas, and Matplotlib. It's plain HTML, CSS, and JavaScript, with no build step and no framework.
 
 ## Folder layout
 
 ```
 index.html                 Home page
 numpy.html                 One page per library, in site order
-scipy.html
+sympy.html
 pandas.html
 matplotlib.html
 _library-template.html     Blank library page: copy it to add a new library
