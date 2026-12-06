@@ -47,7 +47,7 @@
     <header class="page-header">
       <p class="eyebrow">Library 4 of 4</p>
       <h1>Matplotlib</h1>
-      <p class="lead">[YOUR CONTENT: One-sentence summary of what Matplotlib is for]</p>
+      <p class="lead">Turn arrays of numbers into clear, labelled plots for homework, lab reports and design work.</p>
       <div class="meta-row">
         <code class="import-line">import matplotlib.pyplot as plt</code>
         <a class="ext-link" href="https://matplotlib.org/stable/" target="_blank" rel="noopener">Official documentation ↗</a>
@@ -57,15 +57,327 @@
     <!-- ================= EXPLANATION ================= -->
     <section>
       <h2 id="explanation">Explanation</h2>
-      <p>[YOUR CONTENT: What Matplotlib is and what problem it solves]</p>
-      <p>[YOUR CONTENT: The core ideas students need — key objects, functions, and how they fit together]</p>
-      <!-- Optional short example. Delete these two blocks if you don't need them. -->
+      <p>Matplotlib is Python's standard library for <strong>plots</strong>: line plots, scatter plots, bar charts, histograms, contour plots and more. Almost every figure you put in a lab report or homework, from a lift curve to a trajectory to a frequency response, can be made with it. If you have plotted in MATLAB, Matplotlib will feel familiar, because it was designed to work in a similar way.</p>
+      <p>You will almost always use it through its <code>pyplot</code> module, imported as <code>plt</code>. You give it arrays of x and y values (from NumPy, pandas or plain lists) and it draws them. Everything else, such as labels, legends, colors and gridlines, is something you add on top.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
 
-# [YOUR CONTENT: Short example illustrating a core idea]</code></pre></div>
-      <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Output of the example above]</pre></div>
-      <p>[YOUR CONTENT: Common mistakes or tips]</p>
+alpha = np.linspace(-4, 12, 50)              # angle of attack, deg
+C_L = 2 * np.pi * np.radians(alpha) + 0.25   # thin-airfoil lift curve
+
+plt.plot(alpha, C_L)
+plt.xlabel('Angle of attack (deg)')
+plt.ylabel('Lift coefficient')
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-intro.png" alt="A straight blue line of lift coefficient against angle of attack, rising from about -0.2 at -4 degrees to about 1.6 at 12 degrees." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>Each call adds something to the current plot, and <code>plt.show()</code> displays it. In Jupyter the plot appears below the cell even without <code>plt.show()</code>. In a <code>.py</code> script, nothing appears until you call it. The rest of this section covers the ideas you will use most: figures and axes, styling, plotting data against theory, subplots, axis scales, other plot types, annotations, plotting from pandas, and saving figures.</p>
+
+      <h3 id="figure-axes">Figures and Axes</h3>
+      <p>Every Matplotlib plot is made of two kinds of objects. The <strong>Figure</strong> is the whole window or image. An <strong>Axes</strong> is one plot inside it, with its own x-axis, y-axis, data and labels. (Despite the name, an Axes is a whole plot, not one axis.) A figure can hold one Axes or many.</p>
+      <p><code>fig, ax = plt.subplots()</code> creates a figure with one Axes and gives you both. You then call methods on <code>ax</code>: <code>ax.plot</code>, <code>ax.set_xlabel</code>, <code>ax.set_title</code> and so on. This is called the <em>object-oriented</em> style. It does the same job as the <code>plt.xlabel(...)</code> style above, but it stays clear when a figure has several plots, so it is the style used in the rest of this page.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+C_L = np.linspace(-0.5, 1.5, 100)
+C_D = 0.025 + 0.045 * C_L**2              # drag polar
+
+fig, ax = plt.subplots()                  # one Figure holding one Axes
+ax.plot(C_D, C_L)
+ax.set_xlabel('Drag coefficient, $C_D$')
+ax.set_ylabel('Lift coefficient, $C_L$')
+ax.set_title('Drag polar')
+ax.grid(True)
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-figure-axes.png" alt="A drag polar: a sideways parabola of lift coefficient against drag coefficient, with its leftmost point at a drag coefficient of 0.025, on a grid." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>Text between dollar signs, like <code>'$C_D$'</code>, is drawn as math, so <code>$C_D$</code> shows a subscript and <code>$\alpha$</code> shows the Greek letter. The two styles map onto each other: <code>plt.xlabel</code> becomes <code>ax.set_xlabel</code>, <code>plt.title</code> becomes <code>ax.set_title</code>, <code>plt.xlim</code> becomes <code>ax.set_xlim</code>, and so on.</p>
+
+      <h3 id="styling">Lines, colors and legends</h3>
+      <p>Call <code>ax.plot</code> several times to put several lines on the same Axes. Matplotlib gives each one a new color automatically. Keyword arguments control how a line looks: <code>color</code>, <code>linestyle</code> (<code>'-'</code>, <code>'--'</code>, <code>':'</code>, <code>'-.'</code>), <code>linewidth</code>, and <code>marker</code> (<code>'o'</code>, <code>'s'</code>, <code>'^'</code>, …). Give each line a <code>label</code> and call <code>ax.legend()</code> to show a key. <code>figsize=(width, height)</code> in inches sets the size of the figure.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+g = 9.81       # m/s^2
+v0 = 50.0      # launch speed, m/s
+
+fig, ax = plt.subplots(figsize=(7, 4))    # width, height in inches
+for angle, style in [(30, '-'), (45, '--'), (60, ':')]:
+    th = np.radians(angle)
+    t = np.linspace(0, 2 * v0 * np.sin(th) / g, 100)
+    x = v0 * np.cos(th) * t
+    y = v0 * np.sin(th) * t - 0.5 * g * t**2
+    ax.plot(x, y, linestyle=style, linewidth=2, label=f'{angle}°')
+
+ax.set_xlabel('Downrange distance (m)')
+ax.set_ylabel('Height (m)')
+ax.set_title('Projectile trajectories, no drag')
+ax.legend(title='Launch angle')
+ax.grid(True, alpha=0.3)
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-styling.png" alt="Three no-drag projectile trajectories launched at 50 m/s. The 30-degree arc (solid) peaks near 32 m, the 45-degree arc (dashed) goes farthest, to about 255 m, and the 60-degree arc (dotted) peaks highest, near 96 m. A legend titled Launch angle names the three lines." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>There is also a short form that puts color, marker and line style in one string: <code>'r--'</code> is a red dashed line, <code>'bo'</code> is blue circles with no line, and <code>'k-'</code> is a solid black line. It is quick to type, but the keyword arguments are easier to read later.</p>
+
+      <h3 id="data-theory">Plotting data against theory</h3>
+      <p>In lab reports you often compare measurements with a prediction. The usual way is to draw the theory as a smooth line and the measurements as separate markers with no line between them. <code>ax.scatter(x, y)</code> or <code>ax.plot(x, y, 'o')</code> draws markers only. <code>ax.errorbar</code> also draws error bars: pass the uncertainty with <code>yerr=</code> (or <code>xerr=</code>), and <code>fmt='o'</code> for markers with no connecting line.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Wind tunnel measurements with an uncertainty of +/- 0.03
+alpha_test = np.array([-2, 0, 2, 4, 6, 8, 10, 12, 14])
+CL_test = np.array([0.03, 0.24, 0.46, 0.69, 0.90, 1.08, 1.19, 1.22, 1.10])
+
+alpha = np.linspace(-2, 14, 100)
+CL_theory = 2 * np.pi * np.radians(alpha) + 0.24
+
+fig, ax = plt.subplots()
+ax.plot(alpha, CL_theory, color='gray', label='Thin-airfoil theory')
+ax.errorbar(alpha_test, CL_test, yerr=0.03, fmt='o', capsize=3,
+            color='tab:red', label='Wind tunnel')
+ax.set_xlabel(r'Angle of attack, $\alpha$ (deg)')
+ax.set_ylabel('$C_L$')
+ax.legend()
+ax.grid(True, alpha=0.3)
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-data-theory.png" alt="Wind tunnel lift coefficients plotted as red points with small error bars, against the gray thin-airfoil theory line. The points follow the line up to about 8 degrees, then fall below it and drop off after 12 degrees as the airfoil stalls." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>The <code>r</code> in front of <code>r'... $\alpha$ ...'</code> makes it a <em>raw string</em>, so Python leaves the backslash alone for Matplotlib to read. Use one whenever a label contains a backslash.</p>
+
+      <h3 id="subplots">Several plots in one figure</h3>
+      <p><code>plt.subplots(rows, cols)</code> makes a grid of Axes. With more than one, it returns them as an array: <code>axs[0]</code>, <code>axs[1]</code>, … for a single row or column, and <code>axs[row, col]</code> for a 2-D grid. You can also unpack them directly, as in <code>fig, (ax1, ax2) = plt.subplots(1, 2)</code>. <code>sharex=True</code> or <code>sharey=True</code> makes the plots use the same axis range. <code>fig.tight_layout()</code> adjusts the spacing so labels don't overlap. Call it just before showing or saving.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+h = np.linspace(0, 11000, 100)            # altitude, m (troposphere)
+T = 288.15 - 0.0065 * h                   # temperature, K
+p = 101325 * (T / 288.15)**5.256          # pressure, Pa
+rho = p / (287.05 * T)                    # density, kg/m^3
+
+fig, axs = plt.subplots(1, 3, figsize=(9, 3.8), sharey=True)
+axs[0].plot(T, h / 1000)
+axs[0].set_xlabel('Temperature (K)')
+axs[1].plot(p / 1000, h / 1000)
+axs[1].set_xlabel('Pressure (kPa)')
+axs[2].plot(rho, h / 1000)
+axs[2].set_xlabel('Density (kg/m$^3$)')
+
+axs[0].set_ylabel('Altitude (km)')        # shared, so only label the first
+for ax in axs:
+    ax.grid(True, alpha=0.3)
+fig.suptitle('Standard atmosphere, troposphere')
+fig.tight_layout()                        # stop labels from overlapping
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-subplots.png" alt="Three side-by-side plots sharing an altitude axis from 0 to 11 km. Temperature falls in a straight line from 288 K to about 217 K, while pressure and density both curve down, from about 101 kPa and 1.23 kg per cubic metre at sea level." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>Putting altitude on the vertical axis, as here, is the usual way to plot the atmosphere, because it matches how you picture it. <code>fig.suptitle</code> puts one title over the whole figure, while <code>ax.set_title</code> titles a single plot.</p>
+
+      <h3 id="scales">Axis limits and log scales</h3>
+      <p>Matplotlib picks the axis ranges for you, but you can set them with <code>ax.set_xlim(min, max)</code> and <code>ax.set_ylim(min, max)</code>. This lets you zoom in on the part that matters or make several plots match. <code>ax.set_xscale('log')</code> or <code>ax.set_yscale('log')</code> switches an axis to a logarithmic scale. Use it when values cover several powers of ten, such as Reynolds numbers or frequency responses, or to check for exponential behaviour: an exponential decay becomes a straight line on a log y-axis.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 10, 300)                    # time, s
+amplitude = 5.0 * np.exp(-0.6 * t)             # decaying oscillation envelope
+x = amplitude * np.cos(2 * np.pi * 1.2 * t)    # wing tip deflection, cm
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.4))
+ax1.plot(t, x)
+ax1.plot(t, amplitude, 'k--', label='Envelope')
+ax1.set_xlim(0, 6)                             # zoom in on the first 6 s
+ax1.set_ylim(-6, 6)
+ax1.set_title('Linear axes')
+
+ax2.plot(t, amplitude, 'k--')
+ax2.set_yscale('log')                          # exponential decay -&gt; straight line
+ax2.set_title('Log y-axis')
+
+for ax in (ax1, ax2):
+    ax.set_xlabel('Time (s)')
+    ax.set_ylabel('Deflection (cm)')
+    ax.grid(True, which='both', alpha=0.3)
+ax1.legend()
+fig.tight_layout()
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-scales.png" alt="Left: a decaying oscillation of wing tip deflection over 6 seconds with a dashed envelope that shrinks from 5 cm toward zero. Right: the same envelope on a log y-axis, where it is a straight line." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p><code>ax.semilogy(x, y)</code>, <code>ax.semilogx(x, y)</code> and <code>ax.loglog(x, y)</code> are shortcuts that plot and set the scale in one call. <code>which='both'</code> in <code>ax.grid</code> adds the minor gridlines between powers of ten.</p>
+
+      <h3 id="plot-types">Other kinds of plots</h3>
+      <p>Line plots cover most needs, but a few other types come up often:</p>
+      <ul>
+        <li><code>ax.bar(labels, heights)</code> compares values across categories.</li>
+        <li><code>ax.hist(data, bins=n)</code> shows how measurements are spread out, for example the noise on a sensor.</li>
+        <li><code>ax.contour(X, Y, Z)</code> and <code>ax.contourf</code> (filled) show a value over a 2-D region, such as a pressure field, streamlines, or a design trade study. Make the grid with NumPy's <code>np.meshgrid</code>.</li>
+      </ul>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+fig, axs = plt.subplots(1, 3, figsize=(10, 3.4))
+
+# Bar chart: comparing categories
+engines = ['PW127', 'CFM56', 'GE90', 'Trent 1000']
+thrust = [24, 120, 513, 360]                     # kN (approximate)
+axs[0].bar(engines, thrust, color='tab:blue')
+axs[0].set_ylabel('Max thrust (kN)')
+axs[0].set_title('bar')
+
+# Histogram: how measurements are spread out
+rng = np.random.default_rng(0)
+readings = rng.normal(101.3, 0.4, 500)           # 500 noisy pressure readings, kPa
+axs[1].hist(readings, bins=25, edgecolor='white')
+axs[1].set_xlabel('Pressure (kPa)')
+axs[1].set_ylabel('Count')
+axs[1].set_title('hist')
+
+# Contour plot: a value over a 2-D grid (flow around a cylinder)
+x, y = np.meshgrid(np.linspace(-3, 3, 200), np.linspace(-2, 2, 200))
+r2 = x**2 + y**2
+psi = y * (1 - 1 / r2)                           # stream function, radius 1
+psi[r2 &lt; 1] = np.nan                             # hide the inside of the cylinder
+axs[2].contour(x, y, psi, levels=20, colors='tab:blue', linewidths=0.8)
+axs[2].add_patch(plt.Circle((0, 0), 1, color='gray'))
+axs[2].set_aspect('equal')                       # keep the circle round
+axs[2].set_title('contour')
+
+fig.tight_layout()
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-plot-types.png" alt="Three plots side by side. A bar chart of maximum thrust for four engines, with the GE90 tallest at about 513 kN. A bell-shaped histogram of 500 pressure readings centred on 101.3 kPa. Contour lines of flow around a gray circular cylinder, bending smoothly around it." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p><code>set_aspect('equal')</code> makes one unit on the x-axis the same length as one unit on the y-axis, so circles look round and airfoil shapes aren't stretched. Other useful types are <code>ax.fill_between</code> for shading a band (such as an uncertainty range), <code>ax.quiver</code> for arrows in a vector field, and <code>ax.imshow</code> or <code>ax.pcolormesh</code> for colour maps. For a colour bar next to a filled contour, use <code>fig.colorbar(...)</code>.</p>
+
+      <h3 id="annotating">Annotating a plot</h3>
+      <p>A plot is easier to read when it points out what matters. <code>ax.annotate(text, xy=..., xytext=..., arrowprops=...)</code> writes text with an arrow pointing at a point. <code>ax.text(x, y, text)</code> writes text without an arrow. <code>ax.axhline(y)</code> and <code>ax.axvline(x)</code> draw horizontal and vertical lines across the whole plot, which are useful for marking limits, design points, or the stall angle.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+C_L = np.linspace(0.05, 1.6, 200)
+LD = C_L / (0.025 + 0.045 * C_L**2)
+
+i = np.argmax(LD)                                  # index of the best point
+
+fig, ax = plt.subplots()
+ax.plot(C_L, LD)
+ax.plot(C_L[i], LD[i], 'o', color='tab:red')       # mark the maximum
+ax.annotate(f'Max L/D = {LD[i]:.1f}\nat $C_L$ = {C_L[i]:.2f}',
+            xy=(C_L[i], LD[i]),                    # the point the arrow touches
+            xytext=(1.0, 11),                      # where the text goes
+            arrowprops=dict(arrowstyle='-&gt;'))
+ax.axvline(C_L[i], color='gray', linestyle=':')    # vertical reference line
+ax.axhline(LD[i], color='gray', linestyle=':')     # horizontal reference line
+ax.set_xlabel('$C_L$')
+ax.set_ylabel('L/D')
+ax.set_ylim(0, 16)
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-annotating.png" alt="A curve of lift-to-drag ratio against lift coefficient that rises to a peak and then falls. A red dot marks the peak, dotted lines cross at it, and an arrow labels it: Max L/D = 14.9 at C_L = 0.74." loading="lazy"><figcaption>Output</figcaption></figure>
+      <p>Here NumPy's <code>argmax</code> finds the best point and an f-string puts its values into the label. The label then stays correct if you change the drag polar.</p>
+
+      <h3 id="from-pandas">Plotting from pandas</h3>
+      <p>DataFrame columns can go straight into <code>ax.plot</code>, just like NumPy arrays. pandas also has its own <code>df.plot(x=..., y=...)</code> shortcut, which draws with Matplotlib behind the scenes. Pass <code>ax=</code> to put a pandas plot on an Axes you already made, so you can keep styling it with the usual <code>ax.</code> methods.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+
+log = pd.DataFrame({
+    'time_s':       [0, 10, 20, 30, 40, 50, 60],
+    'altitude_m':   [1000, 1052, 1101, 1149, 1188, 1210, 1222],
+    'airspeed_mps': [55.0, 56.2, 57.1, 57.8, 58.0, 58.4, 58.5],
+})
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.6))
+
+# Option 1: pass DataFrame columns to Matplotlib like any array
+ax1.plot(log['time_s'], log['altitude_m'], marker='o')
+ax1.set_xlabel('Time (s)')
+ax1.set_ylabel('Altitude (m)')
+
+# Option 2: the pandas shortcut (ax= puts it on our Axes)
+log.plot(x='time_s', y='airspeed_mps', marker='s', ax=ax2, legend=False)
+ax2.set_xlabel('Time (s)')
+ax2.set_ylabel('Airspeed (m/s)')
+
+fig.tight_layout()
+plt.show()</code></pre></div>
+      <figure class="output-figure"><img src="assets/img/mpl-pandas.png" alt="Two plots from a flight test log. Left: altitude climbing from 1000 m to about 1220 m over 60 seconds, with circle markers. Right: airspeed rising from 55 to 58.5 m/s over the same time, with square markers." loading="lazy"><figcaption>Output</figcaption></figure>
+
+      <h3 id="saving">Saving figures</h3>
+      <p><code>fig.savefig('name.png')</code> saves the figure to a file, and the file extension sets the format. Use <code>dpi=300</code> for a sharp PNG in a report, and <code>bbox_inches='tight'</code> to trim the extra white space around the edges. PDF and SVG files are <em>vector</em> formats: they stay sharp at any zoom, which makes them a good choice for LaTeX reports.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+alpha = np.linspace(-4, 12, 50)
+C_L = 2 * np.pi * np.radians(alpha) + 0.25
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(alpha, C_L)
+ax.set_xlabel('Angle of attack (deg)')
+ax.set_ylabel('$C_L$')
+
+fig.savefig('lift_curve.png', dpi=300, bbox_inches='tight')   # for a report
+fig.savefig('lift_curve.pdf', bbox_inches='tight')            # sharp at any zoom
+plt.show()</code></pre></div>
+      <p>Call <code>savefig</code> <em>before</em> <code>plt.show()</code>. In a script, once the plot window is closed the figure is gone, and saving afterwards gives you a blank image. The file is saved in the folder you ran the script from unless you give a path.</p>
+
+      <h3 id="mistakes">Common mistakes and tips</h3>
+      <ul>
+        <li><strong>Nothing appears.</strong> In a <code>.py</code> script you need <code>plt.show()</code> at the end. Jupyter shows plots automatically.</li>
+        <li><strong>A blank saved image.</strong> <code>savefig</code> was called after <code>plt.show()</code>. Save first, then show.</li>
+        <li><strong>Lines from the last plot show up in the next one.</strong> With the <code>plt.</code> style, every call draws on the same current figure until you show it or start a new one. Start each plot with <code>fig, ax = plt.subplots()</code>.</li>
+        <li><strong><code>ax.xlabel</code> doesn't exist.</strong> On an Axes, the setters start with <code>set_</code>: <code>ax.set_xlabel</code>, <code>ax.set_title</code>, <code>ax.set_xlim</code>. The <code>plt.</code> versions drop the <code>set_</code>.</li>
+        <li><strong><code>x</code> and <code>y</code> must have the same length.</strong> If they don't, you get <code>ValueError: x and y must have same first dimension</code>. Print <code>x.shape</code> and <code>y.shape</code> to find the mismatch.</li>
+        <li><strong>Jagged curves.</strong> A smooth function plotted with only a few points looks like straight segments. Use more points, e.g. <code>np.linspace(0, 10, 200)</code>.</li>
+        <li><strong>Always label axes with units.</strong> A plot without units can't be checked. Write <code>'Airspeed (m/s)'</code>, not <code>'v'</code>.</li>
+      </ul>
+
+      <h3 id="useful-functions">Useful functions</h3>
+      <p>A quick reference to the functions you will reach for most. Most are methods on an Axes (<code>ax</code>) or a Figure (<code>fig</code>), and each <code>ax.set_<em>thing</em></code> method has a <code>plt.<em>thing</em></code> twin for the quick style. The <a href="https://matplotlib.org/stable/api/index.html" target="_blank" rel="noopener">Matplotlib API reference ↗</a> and the <a href="https://matplotlib.org/stable/gallery/index.html" target="_blank" rel="noopener">example gallery ↗</a> cover everything else.</p>
+      <div class="table-wrap">
+        <table class="func-table">
+          <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Figures and Axes</th></tr>
+            <tr><td><code>fig, ax = plt.subplots()</code></td><td>Make a figure with one Axes</td></tr>
+            <tr><td><code>plt.subplots(rows, cols, figsize=(w, h))</code></td><td>A grid of Axes; size in inches; add <code>sharex</code> / <code>sharey</code></td></tr>
+            <tr><td><code>fig.tight_layout()</code></td><td>Fix spacing so labels don't overlap</td></tr>
+            <tr><td><code>fig.suptitle('...')</code></td><td>One title for the whole figure</td></tr>
+            <tr><td><code>plt.show()</code></td><td>Display the figure</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Plot types</th></tr>
+            <tr><td><code>ax.plot(x, y)</code></td><td>Line plot (or markers, with <code>'o'</code>)</td></tr>
+            <tr><td><code>ax.scatter(x, y)</code></td><td>Markers only; can colour or size each point</td></tr>
+            <tr><td><code>ax.errorbar(x, y, yerr=...)</code></td><td>Points with error bars</td></tr>
+            <tr><td><code>ax.bar(labels, heights)</code></td><td>Bar chart</td></tr>
+            <tr><td><code>ax.hist(data, bins=n)</code></td><td>Histogram</td></tr>
+            <tr><td><code>ax.contour(X, Y, Z)</code>, <code>ax.contourf(...)</code></td><td>Contour lines; filled contours</td></tr>
+            <tr><td><code>ax.fill_between(x, y1, y2)</code></td><td>Shade the area between two curves</td></tr>
+            <tr><td><code>ax.quiver(X, Y, U, V)</code></td><td>Arrows for a vector field</td></tr>
+            <tr><td><code>ax.semilogy</code>, <code>ax.semilogx</code>, <code>ax.loglog</code></td><td>Line plot with log axes</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Labels and text</th></tr>
+            <tr><td><code>ax.set_xlabel('...')</code>, <code>ax.set_ylabel('...')</code></td><td>Axis labels (use <code>$...$</code> for math)</td></tr>
+            <tr><td><code>ax.set_title('...')</code></td><td>Title of one plot</td></tr>
+            <tr><td><code>ax.legend()</code></td><td>Show a key for every line with a <code>label=</code></td></tr>
+            <tr><td><code>ax.annotate(text, xy=..., xytext=..., arrowprops=...)</code></td><td>Text with an arrow pointing at a point</td></tr>
+            <tr><td><code>ax.text(x, y, '...')</code></td><td>Text at a point, no arrow</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Axes and grid</th></tr>
+            <tr><td><code>ax.set_xlim(a, b)</code>, <code>ax.set_ylim(a, b)</code></td><td>Axis ranges</td></tr>
+            <tr><td><code>ax.set_xscale('log')</code>, <code>ax.set_yscale('log')</code></td><td>Logarithmic axis</td></tr>
+            <tr><td><code>ax.grid(True)</code></td><td>Gridlines (add <code>alpha=0.3</code> to make them faint)</td></tr>
+            <tr><td><code>ax.axhline(y)</code>, <code>ax.axvline(x)</code></td><td>Horizontal or vertical line across the plot</td></tr>
+            <tr><td><code>ax.set_aspect('equal')</code></td><td>Same scale on both axes, so shapes aren't stretched</td></tr>
+            <tr><td><code>ax.invert_yaxis()</code></td><td>Flip an axis, e.g. for depth or pressure coefficient plots</td></tr>
+            <tr><td><code>ax.twinx()</code></td><td>A second y-axis on the right, for a quantity with different units</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Line style keywords</th></tr>
+            <tr><td><code>color='tab:red'</code></td><td>Line colour (names, <code>'C0'</code>…<code>'C9'</code>, or <code>'#1f77b4'</code>)</td></tr>
+            <tr><td><code>linestyle='--'</code>, <code>linewidth=2</code></td><td>Dashed, dotted (<code>':'</code>) or solid line; its thickness</td></tr>
+            <tr><td><code>marker='o'</code>, <code>markersize=6</code></td><td>Marker shape and size</td></tr>
+            <tr><td><code>label='...'</code></td><td>Name shown in the legend</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Saving</th></tr>
+            <tr><td><code>fig.savefig('name.png', dpi=300, bbox_inches='tight')</code></td><td>Save a sharp image with the white space trimmed</td></tr>
+            <tr><td><code>fig.savefig('name.pdf')</code></td><td>Save a vector file, sharp at any zoom</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ================= TUTORIAL ================= -->

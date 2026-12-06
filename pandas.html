@@ -47,7 +47,7 @@
     <header class="page-header">
       <p class="eyebrow">Library 3 of 4</p>
       <h1>pandas</h1>
-      <p class="lead">[YOUR CONTENT: One-sentence summary of what pandas is for]</p>
+      <p class="lead">Load, clean, filter and summarize tables of data, from wind tunnel runs to flight test logs.</p>
       <div class="meta-row">
         <code class="import-line">import pandas as pd</code>
         <a class="ext-link" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener">Official documentation ↗</a>
@@ -57,14 +57,370 @@
     <!-- ================= EXPLANATION ================= -->
     <section>
       <h2 id="explanation">Explanation</h2>
-      <p>[YOUR CONTENT: What pandas is and what problem it solves]</p>
-      <p>[YOUR CONTENT: The core ideas students need — key objects, functions, and how they fit together]</p>
-      <!-- Optional short example. Delete these two blocks if you don't need them. -->
+      <p>pandas is the Python library for <strong>tables of data</strong>: the kind of thing you would otherwise open in Excel. Wind tunnel runs, flight test logs, sensor readings, material property sheets and lab results all arrive as rows and columns, usually in a CSV file. pandas reads that file into a <strong>DataFrame</strong>, a table where every column has a name. You can then select, filter, compute and summarize the data in a few lines of code.</p>
+      <p>pandas is built on top of NumPy. Each column is really a NumPy array with a label attached, so whole-column math works the same way it does with arrays. What pandas adds is the bookkeeping: column names, row labels, reading and writing files, handling missing values, and grouping rows into categories.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
 
-# [YOUR CONTENT: Short example illustrating a core idea]</code></pre></div>
-      <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Output of the example above]</pre></div>
-      <p>[YOUR CONTENT: Common mistakes or tips]</p>
+# Wind tunnel run: angle of attack (deg) and measured lift coefficient
+data = {'alpha': [0, 2, 4, 6, 8],
+        'C_L':   [0.25, 0.47, 0.69, 0.90, 1.08]}
+df = pd.DataFrame(data)
+print(df)
+print(df['C_L'].max())   # one column, like a NumPy array</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>   alpha   C_L
+0      0  0.25
+1      2  0.47
+2      4  0.69
+3      6  0.90
+4      8  1.08
+1.08</pre></div>
+      <p>The numbers on the left (0 to 4) are the <strong>index</strong>: a label for each row. pandas adds it automatically. The rest of this section covers the ideas you will use most: Series and DataFrames, reading files, looking at your data, selecting and filtering, adding columns, grouping, missing values, and handing data back to NumPy.</p>
+
+      <h3 id="series-dataframes">Series and DataFrames</h3>
+      <p>pandas has two main objects. A <strong>Series</strong> is a single column of values, each with a label. A <strong>DataFrame</strong> is a table made of several Series that share the same row labels. The easiest way to build a DataFrame by hand is from a dictionary: each key becomes a column name and each list becomes that column's values. By default the rows are numbered 0, 1, 2, …, but you can pass <code>index=</code> to use meaningful labels instead.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+# A Series: one column of values with labels (the index)
+mass = pd.Series([1500, 2400, 1100], index=['Cessna 182', 'Piper Seneca', 'Cessna 150'])
+print(mass)
+print(mass['Piper Seneca'])     # look up by label
+
+# A DataFrame: several Series that share the same index
+aircraft = pd.DataFrame({
+    'mass_kg':   [1500, 2400, 1100],
+    'span_m':    [11.0, 11.9, 10.1],
+    'engines':   [1, 2, 1],
+}, index=['Cessna 182', 'Piper Seneca', 'Cessna 150'])
+print(aircraft)
+print(aircraft.shape)           # (rows, columns)
+print(aircraft.columns.tolist())</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>Cessna 182      1500
+Piper Seneca    2400
+Cessna 150      1100
+dtype: int64
+2400
+              mass_kg  span_m  engines
+Cessna 182       1500    11.0        1
+Piper Seneca     2400    11.9        2
+Cessna 150       1100    10.1        1
+(3, 3)
+['mass_kg', 'span_m', 'engines']</pre></div>
+      <p><code>dtype</code> is the type of data in the column, the same as a NumPy array's <code>dtype</code>. <code>int64</code> means whole numbers and <code>float64</code> means decimals. Every column of a DataFrame can have its own type.</p>
+
+      <h3 id="reading-files">Reading and writing files</h3>
+      <p>In practice you rarely type data in by hand. <code>pd.read_csv('file.csv')</code> reads a CSV file and uses its first line as the column names. There are matching functions for other formats, such as <code>pd.read_excel</code> for spreadsheets. To save a DataFrame, use <code>df.to_csv('file.csv', index=False)</code>. The <code>index=False</code> stops pandas from writing the row numbers as an extra column.</p>
+      <p>So that this example runs anywhere, the CSV text is stored in the script and passed through <code>io.StringIO</code>, which makes a string behave like a file. With a real file you would just pass its name.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import io
+import pandas as pd
+
+# In a real script this would be  pd.read_csv('flight_test.csv')
+csv_text = """time_s,altitude_m,airspeed_mps,throttle
+0,1000,55.0,0.80
+10,1052,56.2,0.80
+20,1101,57.1,0.82
+30,1149,57.8,0.82
+40,1188,58.0,0.75
+50,1210,58.4,0.70
+"""
+df = pd.read_csv(io.StringIO(csv_text))
+print(df.head(3))      # first 3 rows
+
+df.to_csv('flight_test_copy.csv', index=False)   # write it back out</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>   time_s  altitude_m  airspeed_mps  throttle
+0       0        1000          55.0      0.80
+1      10        1052          56.2      0.80
+2      20        1101          57.1      0.82</pre></div>
+      <p>If the file is in a different folder, give the path, as in <code>pd.read_csv('data/flight_test.csv')</code>. Useful options include <code>sep=';'</code> or <code>sep='\t'</code> for files that aren't separated by commas, <code>skiprows=n</code> to skip header lines written by a data logger, and <code>usecols=[...]</code> to read only some columns.</p>
+
+      <h3 id="inspecting">Looking at your data</h3>
+      <p>The first thing to do with any new data set is look at it. <code>df.head()</code> and <code>df.tail()</code> show the first and last five rows (or pass a number). <code>df.shape</code> gives (rows, columns). <code>df.describe()</code> gives summary statistics for every number column: count, mean, standard deviation, minimum, quartiles and maximum. It is a fast way to spot bad readings, such as a negative altitude or an airspeed of 9999.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import io
+import pandas as pd
+
+csv_text = """time_s,altitude_m,airspeed_mps,throttle
+0,1000,55.0,0.80
+10,1052,56.2,0.80
+20,1101,57.1,0.82
+30,1149,57.8,0.82
+40,1188,58.0,0.75
+50,1210,58.4,0.70
+"""
+df = pd.read_csv(io.StringIO(csv_text))
+
+print(df.shape)
+print(df.tail(2))                       # last 2 rows
+print(df.describe().round(2))           # summary statistics for every column</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>(6, 4)
+   time_s  altitude_m  airspeed_mps  throttle
+4      40        1188          58.0      0.75
+5      50        1210          58.4      0.70
+       time_s  altitude_m  airspeed_mps  throttle
+count    6.00        6.00          6.00      6.00
+mean    25.00     1116.67         57.08      0.78
+std     18.71       81.10          1.28      0.05
+min      0.00     1000.00         55.00      0.70
+25%     12.50     1064.25         56.42      0.76
+50%     25.00     1125.00         57.45      0.80
+75%     37.50     1178.25         57.95      0.82
+max     50.00     1210.00         58.40      0.82</pre></div>
+      <p><code>df.info()</code> lists every column with its type and how many values are not missing. In Jupyter, typing <code>df</code> on its own at the end of a cell shows the table with nice formatting.</p>
+
+      <h3 id="selecting">Selecting columns and rows</h3>
+      <p>Square brackets with a column name, <code>df['C_L']</code>, give one column as a Series. A <em>list</em> of names, <code>df[['alpha', 'C_D']]</code>, gives a smaller DataFrame (note the double brackets). To pick rows, use one of two tools:</p>
+      <ul>
+        <li><code>.loc[row, column]</code> selects by <strong>label</strong>: the index value and the column name.</li>
+        <li><code>.iloc[row, column]</code> selects by <strong>position</strong>: 0 for the first, -1 for the last, just like NumPy.</li>
+      </ul>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+df = pd.DataFrame({
+    'alpha': [0, 2, 4, 6, 8],
+    'C_L':   [0.25, 0.47, 0.69, 0.90, 1.08],
+    'C_D':   [0.021, 0.025, 0.032, 0.043, 0.058],
+})
+
+print(df['C_L'])                  # one column -&gt; a Series
+print(df[['alpha', 'C_D']])       # a list of columns -&gt; a DataFrame
+print(df.loc[2, 'C_L'])           # by label: row 2, column 'C_L'
+print(df.iloc[-1])                # by position: the last row</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>0    0.25
+1    0.47
+2    0.69
+3    0.90
+4    1.08
+Name: C_L, dtype: float64
+   alpha    C_D
+0      0  0.021
+1      2  0.025
+2      4  0.032
+3      6  0.043
+4      8  0.058
+0.69
+alpha    8.000
+C_L      1.080
+C_D      0.058
+Name: 4, dtype: float64</pre></div>
+      <p>With the default index (0, 1, 2, …) the labels and positions are the same, so <code>loc</code> and <code>iloc</code> give the same row. They stop matching after you sort or filter the table, which is why both exist. Slices work too: <code>df.iloc[0:3]</code> gives the first three rows.</p>
+
+      <h3 id="filtering">Filtering rows</h3>
+      <p>Filtering works like NumPy's boolean masks. A comparison on a column, such as <code>df['C_L'] &gt; 1.0</code>, gives True or False for every row. Put that inside <code>df[...]</code> to keep only the True rows. Combine conditions with <code>&amp;</code> (and), <code>|</code> (or) and <code>~</code> (not), and put each condition in its own brackets. To filter rows and pick columns at the same time, use <code>.loc[condition, column]</code>.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+df = pd.DataFrame({
+    'alpha': [0, 2, 4, 6, 8, 10, 12],
+    'C_L':   [0.25, 0.47, 0.69, 0.90, 1.08, 1.18, 1.10],
+    'C_D':   [0.021, 0.025, 0.032, 0.043, 0.058, 0.080, 0.115],
+})
+
+print(df[df['C_L'] &gt; 1.0])                            # rows where C_L is above 1
+print(df[(df['alpha'] &gt;= 4) &amp; (df['alpha'] &lt;= 8)])    # combine with &amp; (and), | (or)
+print(df.loc[df['C_D'] &lt; 0.03, 'alpha'].tolist())     # filter rows, keep one column</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>   alpha   C_L    C_D
+4      8  1.08  0.058
+5     10  1.18  0.080
+6     12  1.10  0.115
+   alpha   C_L    C_D
+2      4  0.69  0.032
+3      6  0.90  0.043
+4      8  1.08  0.058
+[0, 2]</pre></div>
+      <p>Notice that the filtered rows keep their original index labels (4, 5, 6). This is how you can tell which rows of the original table survived.</p>
+
+      <h3 id="new-columns">Adding columns</h3>
+      <p>Assigning to a new column name creates that column. Because columns behave like NumPy arrays, the math happens for every row at once, with no loop. Here raw lift and drag forces from a wind tunnel balance are turned into coefficients with C<sub>L</sub> = L / (qS), and the angle of attack with the best L/D is found. <code>idxmax()</code> gives the <em>index label</em> of the largest value, the way <code>argmax</code> does in NumPy.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+df = pd.DataFrame({
+    'alpha': [0, 2, 4, 6, 8],
+    'lift_N': [92.0, 173.0, 254.0, 331.0, 397.0],
+    'drag_N': [7.7, 9.2, 11.8, 15.8, 21.3],
+})
+
+q = 0.5 * 1.225 * 30.0**2       # dynamic pressure, Pa (V = 30 m/s)
+S = 0.6                         # model wing area, m^2
+
+df['C_L'] = df['lift_N'] / (q * S)        # whole-column math, like NumPy
+df['C_D'] = df['drag_N'] / (q * S)
+df['L_D'] = df['C_L'] / df['C_D']
+print(df.round(3))
+print(df.loc[df['L_D'].idxmax(), 'alpha'])   # alpha at the best L/D</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>   alpha  lift_N  drag_N    C_L    C_D     L_D
+0      0    92.0     7.7  0.278  0.023  11.948
+1      2   173.0     9.2  0.523  0.028  18.804
+2      4   254.0    11.8  0.768  0.036  21.525
+3      6   331.0    15.8  1.001  0.048  20.949
+4      8   397.0    21.3  1.200  0.064  18.638
+4</pre></div>
+      <p><code>df.round(3)</code> only changes how many decimals are shown in the result. The values stored in <code>df</code> are not rounded. Use <code>df.drop(columns=['lift_N'])</code> to remove a column and <code>df.rename(columns={'old': 'new'})</code> to rename one.</p>
+
+      <h3 id="grouping">Sorting and grouping</h3>
+      <p><code>sort_values('column')</code> sorts the rows by a column. Add <code>ascending=False</code> for largest first. <code>groupby</code> is one of the most useful tools in pandas: it splits the rows into groups that share a value, applies a calculation to each group, and combines the results. You might use it to compare wing configurations, test runs, materials or flight phases. <code>.agg([...])</code> applies several calculations at once.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+runs = pd.DataFrame({
+    'config': ['clean', 'flaps', 'clean', 'flaps', 'clean', 'flaps'],
+    'alpha':  [4, 4, 8, 8, 12, 12],
+    'C_L':    [0.69, 1.12, 1.08, 1.49, 1.10, 1.62],
+})
+
+print(runs.sort_values('C_L', ascending=False).head(3))   # highest C_L first
+print(runs.groupby('config')['C_L'].max())                # best C_L per configuration
+print(runs.groupby('config')['C_L'].agg(['mean', 'max']).round(3))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>  config  alpha   C_L
+5  flaps     12  1.62
+3  flaps      8  1.49
+1  flaps      4  1.12
+config
+clean    1.10
+flaps    1.62
+Name: C_L, dtype: float64
+         mean   max
+config             
+clean   0.957  1.10
+flaps   1.410  1.62</pre></div>
+      <p>Read <code>runs.groupby('config')['C_L'].max()</code> left to right: group the rows by configuration, look at the C<sub>L</sub> column, and take the maximum in each group. Other common calculations are <code>mean</code>, <code>min</code>, <code>sum</code>, <code>std</code> and <code>count</code>.</p>
+
+      <h3 id="missing-data">Missing data</h3>
+      <p>Real data has gaps: a sensor drops out, a run is cut short, or a cell in the spreadsheet is blank. pandas marks missing values as <code>NaN</code> ("not a number"). <code>isna()</code> finds them, <code>dropna()</code> removes the rows that contain them, and <code>fillna(value)</code> replaces them with a value you choose. For data recorded over time, <code>interpolate()</code> fills each gap with a straight line between the neighbouring values. Statistics such as <code>mean</code> and <code>sum</code> skip <code>NaN</code> automatically.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import pandas as pd
+
+# A sensor dropped out at t = 20 s and t = 40 s
+df = pd.DataFrame({
+    'time_s': [0, 10, 20, 30, 40, 50],
+    'temp_C': [15.0, 14.4, np.nan, 13.1, np.nan, 11.9],
+})
+
+print(df['temp_C'].isna().sum())          # how many values are missing
+print(df['temp_C'].mean())                # NaN is skipped automatically
+print(df.dropna())                        # drop rows with a missing value
+print(df['temp_C'].interpolate().tolist())   # fill gaps from the neighbours</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>2
+13.6
+   time_s  temp_C
+0       0    15.0
+1      10    14.4
+3      30    13.1
+5      50    11.9
+[15.0, 14.4, 13.75, 13.1, 12.5, 11.9]</pre></div>
+      <p>Before you drop or fill anything, think about <em>why</em> the data is missing. Interpolating a short sensor dropout is reasonable. Filling a missing test run with an average is making up data.</p>
+
+      <h3 id="to-numpy">From pandas to NumPy and Matplotlib</h3>
+      <p>pandas handles loading and organizing the data, and NumPy handles the heavier math. <code>.to_numpy()</code> turns a column (or a whole DataFrame) into a plain NumPy array. Most NumPy functions also accept a column directly. Here a straight line is fitted to C<sub>L</sub> against α to find the lift curve slope.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    'alpha': [0, 2, 4, 6, 8],
+    'C_L':   [0.25, 0.47, 0.69, 0.90, 1.08],
+})
+
+alpha = df['alpha'].to_numpy()            # a plain NumPy array
+C_L = df['C_L'].to_numpy()
+
+slope, intercept = np.polyfit(alpha, C_L, 1)   # straight-line fit
+print(round(slope, 4), 'per degree')
+print(round(slope * 180 / np.pi, 2), 'per radian')   # close to the thin-airfoil 2*pi</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>0.1045 per degree
+5.99 per radian</pre></div>
+      <p>To plot, pass columns straight to Matplotlib, as in <code>plt.plot(df['alpha'], df['C_L'])</code>. DataFrames also have a built-in shortcut, <code>df.plot(x='alpha', y='C_L')</code>, which uses Matplotlib behind the scenes. Both are covered on the <a href="matplotlib.html">Matplotlib page</a>.</p>
+
+      <h3 id="mistakes">Common mistakes and tips</h3>
+      <ul>
+        <li><strong>Use <code>&amp;</code> and <code>|</code>, not <code>and</code> and <code>or</code>.</strong> <code>df[df['a'] &gt; 2 and df['b'] &lt; 5]</code> raises a <code>ValueError</code>. Write <code>df[(df['a'] &gt; 2) &amp; (df['b'] &lt; 5)]</code>, with brackets around each condition.</li>
+        <li><strong>Most methods return a new DataFrame.</strong> <code>df.sort_values(...)</code>, <code>df.dropna()</code> and <code>df.rename(...)</code> leave <code>df</code> unchanged. Save the result: <code>df = df.sort_values(...)</code>.</li>
+        <li><strong>One bracket or two.</strong> <code>df['C_L']</code> gives a Series, and <code>df[['C_L']]</code> gives a one-column DataFrame. <code>df['alpha', 'C_L']</code> (a single bracket with two names) is an error.</li>
+        <li><strong>The index remembers old row labels.</strong> After sorting or filtering, row labels are no longer 0, 1, 2, …. Use <code>iloc</code> for positions, or <code>reset_index(drop=True)</code> to renumber the rows.</li>
+        <li><strong>Check the column names.</strong> CSV headers often contain spaces or units, such as <code>' Airspeed (m/s)'</code>, and <code>df['Airspeed']</code> then gives a <code>KeyError</code>. Print <code>df.columns</code> to see the exact names.</li>
+        <li><strong>Don't loop over rows.</strong> A <code>for</code> loop over a DataFrame is slow and long. Whole-column math such as <code>df['C_L'] / df['C_D']</code> is almost always the better choice.</li>
+      </ul>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+
+df = pd.DataFrame({'alpha': [0, 4, 8, 12], 'C_L': [0.25, 0.69, 1.08, 1.10]})
+
+# Use &amp; and |, with brackets around each condition (not "and" / "or")
+print(df[(df['alpha'] &gt; 2) &amp; (df['C_L'] &lt; 1.09)])
+
+# Most methods return a NEW DataFrame; the original is unchanged
+df.sort_values('C_L', ascending=False)
+print(df['C_L'].tolist())                 # still in the original order
+df = df.sort_values('C_L', ascending=False)
+print(df['C_L'].tolist())                 # now sorted
+
+# The index keeps the old row labels after sorting or filtering
+print(df.index.tolist())
+print(df.reset_index(drop=True).index.tolist())</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>   alpha   C_L
+1      4  0.69
+2      8  1.08
+[0.25, 0.69, 1.08, 1.1]
+[1.1, 1.08, 0.69, 0.25]
+[3, 2, 1, 0]
+[0, 1, 2, 3]</pre></div>
+
+      <h3 id="useful-functions">Useful functions</h3>
+      <p>A quick reference to the functions you will reach for most. Functions shown as <code>pd.<em>name</em></code> come from the library itself; the rest are methods called on a DataFrame (<code>df</code>) or a single column (<code>s</code>). The <a href="https://pandas.pydata.org/docs/reference/index.html" target="_blank" rel="noopener">pandas API reference ↗</a> lists everything else.</p>
+      <div class="table-wrap">
+        <table class="func-table">
+          <thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Creating and loading</th></tr>
+            <tr><td><code>pd.DataFrame(dict)</code></td><td>Make a table from a dictionary of columns</td></tr>
+            <tr><td><code>pd.Series(list, index=...)</code></td><td>Make a single labelled column</td></tr>
+            <tr><td><code>pd.read_csv('file.csv')</code></td><td>Read a CSV file; options include <code>sep</code>, <code>skiprows</code>, <code>usecols</code></td></tr>
+            <tr><td><code>pd.read_excel('file.xlsx')</code></td><td>Read an Excel spreadsheet</td></tr>
+            <tr><td><code>df.to_csv('file.csv', index=False)</code></td><td>Save a DataFrame to a CSV file</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Looking at the data</th></tr>
+            <tr><td><code>df.head(n)</code>, <code>df.tail(n)</code></td><td>First or last <code>n</code> rows (default 5)</td></tr>
+            <tr><td><code>df.shape</code>, <code>df.columns</code>, <code>df.index</code></td><td>(rows, columns); the column names; the row labels</td></tr>
+            <tr><td><code>df.describe()</code></td><td>Summary statistics for every number column</td></tr>
+            <tr><td><code>df.info()</code></td><td>Column types and how many values are not missing</td></tr>
+            <tr><td><code>s.unique()</code>, <code>s.value_counts()</code></td><td>The distinct values in a column; how often each appears</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Selecting and filtering</th></tr>
+            <tr><td><code>df['col']</code>, <code>df[['a', 'b']]</code></td><td>One column (a Series); several columns (a DataFrame)</td></tr>
+            <tr><td><code>df.loc[row, col]</code></td><td>Select by label; also takes conditions and slices</td></tr>
+            <tr><td><code>df.iloc[i, j]</code></td><td>Select by position, like NumPy indexing</td></tr>
+            <tr><td><code>df[df['col'] &gt; x]</code></td><td>Keep the rows where a condition is True</td></tr>
+            <tr><td><code>s.between(a, b)</code>, <code>s.isin([...])</code></td><td>Conditions for a range of values or a list of values</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Changing the table</th></tr>
+            <tr><td><code>df['new'] = ...</code></td><td>Add a column (or overwrite one)</td></tr>
+            <tr><td><code>df.drop(columns=[...])</code></td><td>Remove columns</td></tr>
+            <tr><td><code>df.rename(columns={'old': 'new'})</code></td><td>Rename columns</td></tr>
+            <tr><td><code>df.sort_values('col', ascending=False)</code></td><td>Sort the rows by a column</td></tr>
+            <tr><td><code>df.reset_index(drop=True)</code></td><td>Renumber the rows 0, 1, 2, …</td></tr>
+            <tr><td><code>pd.concat([df1, df2])</code></td><td>Stack tables on top of each other</td></tr>
+            <tr><td><code>pd.merge(df1, df2, on='col')</code></td><td>Join two tables on a shared column</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Calculations</th></tr>
+            <tr><td><code>s.mean()</code>, <code>s.max()</code>, <code>s.min()</code>, <code>s.std()</code>, <code>s.sum()</code></td><td>Statistics for a column (or every column, on a DataFrame)</td></tr>
+            <tr><td><code>s.idxmax()</code>, <code>s.idxmin()</code></td><td>Index label of the largest or smallest value</td></tr>
+            <tr><td><code>df.groupby('col')['x'].mean()</code></td><td>A calculation for each group of rows</td></tr>
+            <tr><td><code>.agg(['mean', 'max'])</code></td><td>Several calculations at once</td></tr>
+            <tr><td><code>s.diff()</code>, <code>s.cumsum()</code></td><td>Change from the previous row; running total</td></tr>
+            <tr><td><code>s.rolling(n).mean()</code></td><td>Moving average over <code>n</code> rows, to smooth noisy data</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Missing data</th></tr>
+            <tr><td><code>df.isna()</code>, <code>s.isna().sum()</code></td><td>Find missing values; count them</td></tr>
+            <tr><td><code>df.dropna()</code></td><td>Remove rows that contain a missing value</td></tr>
+            <tr><td><code>df.fillna(value)</code></td><td>Replace missing values with a value</td></tr>
+            <tr><td><code>s.interpolate()</code></td><td>Fill gaps with a straight line between neighbours</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="2" scope="colgroup">Converting and plotting</th></tr>
+            <tr><td><code>s.to_numpy()</code>, <code>df.to_numpy()</code></td><td>Get a plain NumPy array</td></tr>
+            <tr><td><code>s.tolist()</code></td><td>Get a plain Python list</td></tr>
+            <tr><td><code>df.plot(x='a', y='b')</code></td><td>Quick Matplotlib plot of one column against another</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ================= TUTORIAL ================= -->
