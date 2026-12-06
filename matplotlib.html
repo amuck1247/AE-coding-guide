@@ -458,9 +458,12 @@ import matplotlib.pyplot as plt
     <section>
       <h2 id="takeaways">Key Takeaways</h2>
       <ul class="takeaways">
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
+        <li>Start each plot with <code>fig, ax = plt.subplots()</code> and build it with <code>ax.</code> methods.</li>
+        <li>Every plot needs axis labels with units. Add a legend whenever more than one line is shown.</li>
+        <li>Draw theory as a line and measurements as markers, with error bars where you know the uncertainty.</li>
+        <li>Use subplots to compare related quantities side by side, and log scales when values span several powers of ten.</li>
+        <li>Annotations and reference lines point the reader to what matters, such as a maximum, a limit or a design point.</li>
+        <li>Save with <code>fig.savefig(..., dpi=300, bbox_inches='tight')</code> before calling <code>plt.show()</code>. Use PDF for sharp figures in reports.</li>
       </ul>
     </section>
 

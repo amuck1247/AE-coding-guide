@@ -406,9 +406,12 @@ import sympy as sp
     <section>
       <h2 id="takeaways">Key Takeaways</h2>
       <ul class="takeaways">
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
+        <li>SymPy works with symbols and gives exact formulas. NumPy works with numbers and gives decimal answers.</li>
+        <li>Declare symbols with <code>sp.symbols</code>, and add <code>positive=True</code> for physical quantities so SymPy can simplify fully.</li>
+        <li>Derive the general formula first, then substitute numbers at the end with <code>.subs()</code> and <code>.evalf()</code>.</li>
+        <li><code>sp.solve</code>, <code>sp.diff</code>, <code>sp.integrate</code> and <code>sp.dsolve</code> do the algebra and calculus you would otherwise do on paper.</li>
+        <li>Write equations with <code>sp.Eq</code>, write exact fractions with <code>sp.Rational</code>, and use <code>sp.</code> functions rather than <code>np.</code> ones in symbolic work.</li>
+        <li><code>sp.lambdify</code> turns a derived formula into a fast NumPy function for computing and plotting.</li>
       </ul>
     </section>
 

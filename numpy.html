@@ -399,9 +399,12 @@ print(n)</code></pre></div>
     <section>
       <h2 id="takeaways">Key Takeaways</h2>
       <ul class="takeaways">
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
-        <li>[YOUR CONTENT: Takeaway]</li>
+        <li>A NumPy array holds numbers of one type in a grid. Check <code>.shape</code> first whenever something doesn't line up.</li>
+        <li>Math on arrays happens element by element, with no loop. Writing it that way is shorter and much faster than a <code>for</code> loop.</li>
+        <li>Boolean masks such as <code>a[a &gt; 0]</code> pick out the values that meet a condition, like filtering readings by hand.</li>
+        <li>Broadcasting lets arrays of different shapes combine when their sizes match from the right or are 1.</li>
+        <li><code>axis=0</code> collapses the rows and <code>axis=1</code> collapses the columns in reductions such as <code>mean</code> and <code>sum</code>.</li>
+        <li>Use <code>@</code> for matrix multiplication and <code>np.linalg.solve(A, b)</code> for systems of linear equations, such as equilibrium problems.</li>
       </ul>
     </section>
 
