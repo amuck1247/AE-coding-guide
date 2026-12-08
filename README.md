@@ -19,7 +19,8 @@ assets/
   js/pyrunner.js           Runs Python in the browser (Pyodide)
   img/                     Figures for your pages
   data/                    Data files for "Try It Yourself" exercises (e.g. CSVs)
-materials/                 Your own working files (not used by the site)
+tools/                     Scripts that rebuild the generated data and figures (see tools/README.md)
+materials/                 Your own working files, kept out of git (not used by the site)
 ```
 
 ## Previewing locally

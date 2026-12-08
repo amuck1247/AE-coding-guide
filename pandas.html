@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pandas · AE Python Guide</title>
 <meta name="description" content="pandas: explanation, uses in Aerospace Engineering, and a worked class problem.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
@@ -294,7 +297,7 @@ df = pd.DataFrame({
 print(df['temp_C'].isna().sum())          # how many values are missing
 print(df['temp_C'].mean())                # NaN is skipped automatically
 print(df.dropna())                        # drop rows with a missing value
-print(df['temp_C'].interpolate().tolist())   # fill gaps from the neighbours</code></pre></div>
+print(df['temp_C'].interpolate().tolist())   # fill gaps from the neighbors</code></pre></div>
       <div class="output-block"><div class="code-label">Expected output</div><pre>2
 13.6
    time_s  temp_C
@@ -366,8 +369,8 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
           <tbody>
             <tr class="group"><th colspan="2" scope="colgroup">Creating and loading</th></tr>
             <tr><td><code>pd.DataFrame(dict)</code></td><td>Make a table from a dictionary of columns</td></tr>
-            <tr><td><code>pd.Series(list, index=...)</code></td><td>Make a single labelled column</td></tr>
-            <tr><td><code>pd.read_csv('file.csv')</code></td><td>Read a CSV file; options include <code>sep</code>, <code>skiprows</code>, <code>usecols</code></td></tr>
+            <tr><td><code>pd.Series(list, index=...)</code></td><td>Make a single labeled column</td></tr>
+            <tr><td><code>pd.read_csv('file.csv')</code></td><td>Read a CSV file; options include <code>sep</code>, <code>skiprows</code>, <code>usecols</code> and <code>na_values</code> (extra text to treat as missing, e.g. <code>'N/A'</code>)</td></tr>
             <tr><td><code>pd.read_excel('file.xlsx')</code></td><td>Read an Excel spreadsheet</td></tr>
             <tr><td><code>df.to_csv('file.csv', index=False)</code></td><td>Save a DataFrame to a CSV file</td></tr>
           </tbody>
@@ -391,6 +394,7 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
             <tr class="group"><th colspan="2" scope="colgroup">Changing the table</th></tr>
             <tr><td><code>df['new'] = ...</code></td><td>Add a column (or overwrite one)</td></tr>
             <tr><td><code>df.drop(columns=[...])</code></td><td>Remove columns</td></tr>
+    <tr><td><code>df.duplicated()</code>, <code>df.drop_duplicates()</code></td><td>Find rows that repeat an earlier row; remove them</td></tr>
             <tr><td><code>df.rename(columns={'old': 'new'})</code></td><td>Rename columns</td></tr>
             <tr><td><code>df.sort_values('col', ascending=False)</code></td><td>Sort the rows by a column</td></tr>
             <tr><td><code>df.reset_index(drop=True)</code></td><td>Renumber the rows 0, 1, 2, …</td></tr>
@@ -411,7 +415,7 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
             <tr><td><code>df.isna()</code>, <code>s.isna().sum()</code></td><td>Find missing values; count them</td></tr>
             <tr><td><code>df.dropna()</code></td><td>Remove rows that contain a missing value</td></tr>
             <tr><td><code>df.fillna(value)</code></td><td>Replace missing values with a value</td></tr>
-            <tr><td><code>s.interpolate()</code></td><td>Fill gaps with a straight line between neighbours</td></tr>
+            <tr><td><code>s.interpolate()</code></td><td>Fill gaps with a straight line between neighbors</td></tr>
           </tbody>
           <tbody>
             <tr class="group"><th colspan="2" scope="colgroup">Converting and plotting</th></tr>

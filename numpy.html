@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NumPy · AE Python Guide</title>
 <meta name="description" content="NumPy: explanation, uses in Aerospace Engineering, and a worked class problem.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
@@ -308,12 +311,14 @@ print(n)</code></pre></div>
             <tr><td><code>np.linalg.inv(A)</code>, <code>np.linalg.det(A)</code></td><td>Inverse and determinant</td></tr>
             <tr><td><code>np.linalg.eig(A)</code></td><td>Eigenvalues and eigenvectors (e.g. stability modes)</td></tr>
             <tr><td><code>np.linalg.norm(v)</code></td><td>Length (magnitude) of a vector</td></tr>
+    <tr><td><code>np.linalg.norm(a, axis=1, keepdims=True)</code></td><td>Length of every row; <code>keepdims=True</code> keeps the result as a column, so you can divide <code>a</code> by it</td></tr>
           </tbody>
           <tbody>
             <tr class="group"><th colspan="2" scope="colgroup">Searching and sorting</th></tr>
             <tr><td><code>np.where(cond, a, b)</code></td><td>Choose from <code>a</code> or <code>b</code> element by element</td></tr>
             <tr><td><code>np.sort(a)</code>, <code>np.argsort(a)</code></td><td>Sorted copy; the indices that would sort it</td></tr>
             <tr><td><code>np.any(cond)</code>, <code>np.all(cond)</code></td><td>Whether any or all elements meet a condition</td></tr>
+    <tr><td><code>np.allclose(a, b)</code></td><td>Whether two arrays are equal within a small tolerance, for checking results</td></tr>
             <tr><td><code>np.isnan(a)</code></td><td>Find missing (NaN) values</td></tr>
           </tbody>
           <tbody>
@@ -331,7 +336,7 @@ print(n)</code></pre></div>
       <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
       <div class="problem-box">
         <p class="problem-label">Problem · <span>Satellite integration stand</span></p>
-        <p>During integration, a 450 kg satellite hangs from the top point D of a three-legged stand. The legs meet the floor at feet A, B and C. D isn't centred over the feet because the satellite's centre of mass is off-centre. Find the force in each leg, and say whether each leg is in tension or compression.</p>
+        <p>During integration, a 450 kg satellite hangs from the top point D of a three-legged stand. The legs meet the floor at feet A, B and C. D isn't centered over the feet because the satellite's center of mass is off-center. Find the force in each leg, and say whether each leg is in tension or compression.</p>
         <p><strong>Given:</strong></p>
         <ul>
           <li>Satellite mass m = 450 kg, with g = 9.81 m/s²</li>
@@ -427,7 +432,7 @@ Leg C:  1260.3 N  compression</pre></div>
     <!-- ================= TRY IT YOURSELF ================= -->
     <section>
       <h2 id="try-it">Try It Yourself</h2>
-      <p>A bigger satellite arrives for the same stand. It has a mass of 620 kg, and its centre of mass moves the apex to D = (−0.1, 0.3, 2.0) m. The feet don't move: A = (1.2, 0, 0) m, B = (−0.6, 1.0, 0) m and C = (−0.6, −1.0, 0) m. Find the new leg forces, and work out which leg now carries the most load.</p>
+      <p>A bigger satellite arrives for the same stand. It has a mass of 620 kg, and its center of mass moves the apex to D = (−0.1, 0.3, 2.0) m. The feet don't move: A = (1.2, 0, 0) m, B = (−0.6, 1.0, 0) m and C = (−0.6, −1.0, 0) m. Find the new leg forces, and work out which leg now carries the most load.</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
       <div class="py-runner" data-packages="numpy" data-files="">
