@@ -617,10 +617,10 @@ elongation_pct   13.0008</pre></div>
     <!-- ================= TRY IT YOURSELF ================= -->
     <section>
       <h2 id="try-it">Try It Yourself</h2>
-      <p>[YOUR CONTENT: Problem for students to try — a variation on the tutorial problem]</p>
+      <p>The same machine tested a second specimen, this time aluminum 2024-T3, the alloy used for fuselage skins. Its readings are in <a href="assets/data/tensile_raw_2024.csv" download>tensile_raw_2024.csv</a>, which has the same 7-line report at the top and the same kinds of bad readings. The specimen is thinner: d<sub>0</sub> = 10.0 mm, with L<sub>0</sub> = 50 mm and a 50 kN load cell as before. This time the extensometer wrote <code>--</code> instead of <code>N/A</code> when it lost contact. Find E, the 0.2% offset yield strength, the UTS and the elongation at fracture, and compare them with the 6061-T6 results from the tutorial.</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
-      <div class="py-runner" data-packages="numpy pandas" data-files="assets/data/tensile_raw.csv">
+      <div class="py-runner" data-packages="numpy pandas" data-files="assets/data/tensile_raw.csv assets/data/tensile_raw_2024.csv">
         <!-- To give students a data file: put it in assets/data/ and set
              data-files="assets/data/your-file.csv" — then pd.read_csv("your-file.csv") works. -->
         <script type="text/x-python" class="py-starter"></script>
@@ -628,7 +628,8 @@ elongation_pct   13.0008</pre></div>
       </div>
       <details class="try-answer">
         <summary>Check your answer</summary>
-        <p>[YOUR CONTENT: Answer, with units, and a sentence on what it means]</p>
+        <p>E ≈ 73.0 GPa, yield strength ≈ 346 MPa, UTS ≈ 483 MPa and elongation ≈ 18.0%. These match the handbook values for 2024-T3. Compared with 6061-T6, it is only about 6% stiffer, but its yield strength is about 25% higher and its UTS about 55% higher, and it stretches further before breaking. That strength is why it is used where the structure is mostly in tension, such as fuselage skins and lower wing skins.</p>
+        <p>If your extension column came in as text instead of numbers, check how this file marks a missing reading.</p>
       </details>
       <p class="runner-note"><small>Code runs entirely in your browser. The first run downloads Python, which can take a few seconds.</small></p>
     </section>
