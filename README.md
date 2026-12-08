@@ -1,4 +1,4 @@
-# AE Python Refresher
+# AE Python Guide
 
 A static website that reviews the Python libraries used in Aerospace Engineering coursework at UIUC: NumPy, SymPy, pandas, and Matplotlib. It's plain HTML, CSS, and JavaScript, with no build step and no framework.
 
@@ -127,7 +127,7 @@ Each page loads the CSS and JS files with a version tag, like `style.css?v=2`. A
 
 - Colors and fonts: edit the `:root` block at the top of `assets/css/style.css`. The site is dark; the `--cb-*` and `--tok-*` variables are the code-block colors, with the light set in `:root[data-code="light"]` just below.
 - The **Light code / Dark code** button in the header switches code blocks (and the Try It editor) between the two sets. The choice is saved in the visitor's browser.
-- Site name: edit the `brand` link in each page's header ("AE Python Refresher").
+- Site name: edit the `brand` link in each page's header ("AE Python Guide").
 
 ## Publishing on GitHub Pages
 

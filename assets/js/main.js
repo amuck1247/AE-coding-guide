@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AE Python Refresher — page behavior
+   AE Python Guide — page behavior
    - Syntax highlighting (Prism.js)
    - Placeholder highlighting for [YOUR CONTENT: ...]
    - Copy buttons on code blocks

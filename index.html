@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AE Python Refresher</title>
-<meta name="description" content="A Python refresher for Aerospace Engineering students: NumPy, SymPy, pandas, and Matplotlib.">
+<title>AE Python Guide</title>
+<meta name="description" content="A Python guide for Aerospace Engineering students: NumPy, SymPy, pandas, and Matplotlib.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
@@ -16,7 +16,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="index.html">AE Python <span>Refresher</span></a>
+    <a class="brand" href="index.html">AE Python <span>Guide</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
@@ -33,18 +33,18 @@
 <section class="hero">
   <div class="hero-inner">
     <p class="eyebrow">Aerospace Engineering · UIUC</p>
-    <h1>Python Refresher for AE Coursework</h1>
-    <p class="lead">[YOUR CONTENT: What this refresher is and who it's for]</p>
+    <h1>Python Guide for AE Coursework</h1>
+    <p class="lead">A practical guide to the four Python libraries you'll use most in Aerospace Engineering courses: NumPy, SymPy, pandas and Matplotlib. Each page explains the ideas, works through an AE problem step by step, and lets you run code right in your browser.</p>
   </div>
 </section>
 
 <main class="home-main" id="main">
   <section>
     <h2 id="start">Before You Start</h2>
-    <p>[YOUR CONTENT: Assumed background and recommended Python version]</p>
+    <p>This guide assumes you know basic Python: variables, lists, loops, <code>if</code> statements and functions. It's written for AE students coming back to Python after an intro course, and for anyone meeting these libraries for the first time. Use Python 3.10 or newer.</p>
     <p>To run the examples on your own computer, install the libraries:</p>
     <div class="code-block"><div class="code-label">Terminal</div><pre><code class="language-bash">pip install numpy sympy pandas matplotlib</code></pre></div>
-    <p>[YOUR CONTENT: Optional note — e.g. Anaconda, Jupyter, or campus computer labs]</p>
+    <p>If <code>pip</code> isn't found, try <code>pip3</code> or <code>python -m pip</code> instead. If you don't have Python set up yet, Anaconda installs Python, all four libraries and Jupyter in one go. Jupyter notebooks are a good way to work through the tutorials, one step per cell.</p>
     <p>No install needed for the <strong>Try It Yourself</strong> box at the bottom of each page — it runs Python right in your browser.</p>
   </section>
 
@@ -54,25 +54,25 @@
       <a class="lib-card" href="numpy.html">
         <h3>NumPy</h3>
         <code>import numpy as np</code>
-        <p>[YOUR CONTENT: One-line description of NumPy — e.g. arrays, vectorized math, and linear algebra]</p>
+        <p>Arrays, fast math without loops, and linear algebra. Tutorial: the leg forces in a satellite stand.</p>
         <span class="card-cta">Open NumPy →</span>
       </a>
       <a class="lib-card" href="sympy.html">
         <h3>SymPy</h3>
         <code>import sympy as sp</code>
-        <p>[YOUR CONTENT: One-line description of SymPy — e.g. symbolic algebra, calculus, and solving equations by hand, but in code]</p>
+        <p>Algebra and calculus with symbols, to derive and check formulas. Tutorial: the deflection of a wing spar.</p>
         <span class="card-cta">Open SymPy →</span>
       </a>
       <a class="lib-card" href="pandas.html">
         <h3>pandas</h3>
         <code>import pandas as pd</code>
-        <p>[YOUR CONTENT: One-line description of pandas — e.g. tables of test data, CSV files, and analysis]</p>
+        <p>Loading, cleaning and analyzing tables of test data. Tutorial: a messy tensile-test file.</p>
         <span class="card-cta">Open pandas →</span>
       </a>
       <a class="lib-card" href="matplotlib.html">
         <h3>Matplotlib</h3>
         <code>import matplotlib.pyplot as plt</code>
-        <p>[YOUR CONTENT: One-line description of Matplotlib — e.g. plots and figures for reports and labs]</p>
+        <p>Clear, labelled plots for lab reports. Tutorial: a stress-strain curve with its key points marked.</p>
         <span class="card-cta">Open Matplotlib →</span>
       </a>
     </div>
@@ -85,14 +85,15 @@
       <li><strong>Tutorial</strong> — a worked class problem, step by step, with code and expected output.</li>
       <li><strong>Try It Yourself</strong> — an editable Python box to practice in.</li>
     </ol>
-    <p>[YOUR CONTENT: Any extra advice on how to use the site]</p>
+    <p>Work through the pages in order. NumPy comes first because the other three libraries are built on it, and the pandas and Matplotlib tutorials share one tensile test: pandas cleans the data and Matplotlib plots it. Type the tutorial code yourself rather than copying it, and compare your output with the expected output after each step. When something doesn't match, check the Common mistakes section on that page first.</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p>[YOUR CONTENT: Course name, author, and contact information]</p>
-    <p>A Python refresher for Aerospace Engineering students at the University of Illinois Urbana-Champaign.</p>
+    <p>Created by Andrew Mucksavage as an AE 298 RES project with the Midwest Nice Aerospace Group.</p>
+    <p>A Python guide for Aerospace Engineering students at the University of Illinois Urbana-Champaign. Not an official university or course publication.</p>
+    <p>Spotted a mistake? <a href="https://github.com/amuck1247/AE-coding-guide/issues">Report it on GitHub</a> · Last updated December 2026</p>
   </div>
 </footer>
 
