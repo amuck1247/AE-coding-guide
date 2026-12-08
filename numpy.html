@@ -330,68 +330,83 @@ print(n)</code></pre></div>
     <section>
       <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
       <div class="problem-box">
-        <p class="problem-label">Problem · <span>[YOUR CONTENT: Course number and topic]</span></p>
-        <p>[YOUR CONTENT: Full problem statement]</p>
+        <p class="problem-label">Problem · <span>Satellite integration stand</span></p>
+        <p>During integration, a 450 kg satellite hangs from the top point D of a three-legged stand. The legs meet the floor at feet A, B and C. D isn't centred over the feet because the satellite's centre of mass is off-centre. Find the force in each leg, and say whether each leg is in tension or compression.</p>
         <p><strong>Given:</strong></p>
         <ul>
-          <li>[YOUR CONTENT: Given value, with units]</li>
-          <li>[YOUR CONTENT: Given value, with units]</li>
+          <li>Satellite mass m = 450 kg, with g = 9.81 m/s²</li>
+          <li>Feet: A = (1.2, 0, 0) m, B = (−0.6, 1.0, 0) m, C = (−0.6, −1.0, 0) m</li>
+          <li>Apex: D = (0.2, 0.1, 1.8) m</li>
+          <li>Each leg is a two-force member, so its force acts along the leg</li>
         </ul>
-        <p><strong>Find:</strong> [YOUR CONTENT: What the problem asks for]</p>
+        <p><strong>Find:</strong> The force in legs A, B and C, and whether each is in tension or compression.</p>
       </div>
 
       <h3 id="setup">Setup</h3>
-      <p>[YOUR CONTENT: Imports and given values]</p>
+      <p>Put the coordinates in arrays: one row per foot in a (3, 3) array, and D as a length-3 array. The weight acts straight down at D, so it is a vector with only a z component.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
 
-# [YOUR CONTENT: Given values from the problem statement]</code></pre></div>
+m = 450.0          # satellite mass, kg
+g = 9.81           # m/s^2
 
-        <!-- ===== STEP 1 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
+feet = np.array([[ 1.2,  0.0, 0.0],    # A
+                 [-0.6,  1.0, 0.0],    # B
+                 [-0.6, -1.0, 0.0]])   # C   (m)
+D = np.array([0.2, 0.1, 1.8])          # apex (m)
+
+W = np.array([0.0, 0.0, -m * g])       # weight at D (N)
+
+print(feet.shape, D.shape)
+print(W)</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>(3, 3) (3,)
+[    0.      0.  -4414.5]</pre></div>
+
         <div class="step">
-          <h3>Step 1: [YOUR CONTENT: Step 1 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 1 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 1]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 1: Unit vectors along the legs</h3>
+          <p>Each leg force points along its leg, so we need a unit vector from D toward each foot. <code>feet - D</code> subtracts D from every row at once (broadcasting a (3,) array across a (3, 3) array). <code>np.linalg.norm(..., axis=1)</code> gives the length of each row, and <code>keepdims=True</code> keeps the result as a (3, 1) column so the division broadcasts row by row.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">legs = feet - D                                   # (3, 3) - (3,) -> (3, 3)
+lengths = np.linalg.norm(legs, axis=1, keepdims=True)
+u = legs / lengths                                # unit vector along each leg
+
+print(lengths.round(3))
+print(u.round(3))</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>[[2.062]
+ [2.166]
+ [2.256]]
+[[ 0.485 -0.049 -0.873]
+ [-0.369  0.416 -0.831]
+ [-0.355 -0.488 -0.798]]</pre></div>
         </div>
 
-        <!-- ===== STEP 2 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 2: [YOUR CONTENT: Step 2 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 2 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 2]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 2: Build the system and solve it</h3>
+          <p>Equilibrium at D says the three leg forces and the weight add to zero: F<sub>A</sub>u<sub>A</sub> + F<sub>B</sub>u<sub>B</sub> + F<sub>C</sub>u<sub>C</sub> + W = 0. That is three equations (x, y, z) in three unknowns. Written as <strong>A</strong>F = <strong>b</strong>, the unit vectors are the columns of <strong>A</strong> and <strong>b</strong> = −W. Our unit vectors are rows, so <code>u.T</code> turns them into columns. Here a positive force means tension (pulling D toward the foot) and a negative force means compression.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">A = u.T            # columns are u_A, u_B, u_C
+b = -W
+
+F = np.linalg.solve(A, b)
+print(F.round(1))</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>[-2247.1 -1740.9 -1260.3]</pre></div>
         </div>
 
-        <!-- ===== STEP 3 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 3: [YOUR CONTENT: Step 3 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 3 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 3]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 3: Check and interpret</h3>
+          <p>Put the forces back into the equilibrium equation to confirm they balance the weight. <code>np.allclose</code> compares with a small tolerance, since floating-point results are rarely exactly zero. Then read off the sign of each force.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">print(np.allclose(A @ F + W, 0))
+
+for name, f in zip("ABC", F):
+    kind = "compression" if f &lt; 0 else "tension"
+    print(f"Leg {name}: {abs(f):7.1f} N  {kind}")</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>True
+Leg A:  2247.1 N  compression
+Leg B:  1740.9 N  compression
+Leg C:  1260.3 N  compression</pre></div>
         </div>
 
       <h3 id="result">Result</h3>
       <div class="result-box">
-        <p><strong>Answer:</strong> [YOUR CONTENT: Final answer, with units]</p>
-        <p>[YOUR CONTENT: How to interpret the result / sanity check]</p>
+        <p><strong>Answer:</strong> F<sub>A</sub> ≈ 2247 N, F<sub>B</sub> ≈ 1741 N and F<sub>C</sub> ≈ 1260 N, all in compression.</p>
+        <p>All three legs pushing up on D is what we expect from a stand holding a load. Leg A carries the most because D leans toward it. As a check, the vertical components add back to the weight: 2247(0.873) + 1741(0.831) + 1260(0.798) ≈ 4414 N.</p>
       </div>
     </section>
 
@@ -405,6 +420,7 @@ print(n)</code></pre></div>
         <li>Broadcasting lets arrays of different shapes combine when their sizes match from the right or are 1.</li>
         <li><code>axis=0</code> collapses the rows and <code>axis=1</code> collapses the columns in reductions such as <code>mean</code> and <code>sum</code>.</li>
         <li>Use <code>@</code> for matrix multiplication and <code>np.linalg.solve(A, b)</code> for systems of linear equations, such as equilibrium problems.</li>
+        <li>In a 3D equilibrium problem, put the unit vectors along each member in the columns of <strong>A</strong>. Then ΣF = 0 is one <code>np.linalg.solve</code> call, and the sign of each force tells you tension or compression.</li>
       </ul>
     </section>
 
