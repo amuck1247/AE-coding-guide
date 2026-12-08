@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=5">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 <link rel="stylesheet" href="assets/css/prism-theme.css?v=2">
 <script>try{var t=localStorage.getItem("codeTheme");if(t)document.documentElement.setAttribute("data-code",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -530,7 +530,7 @@ plt.show()</code></pre></div>
     <!-- ================= TRY IT YOURSELF ================= -->
     <section>
       <h2 id="try-it">Try It Yourself</h2>
-      <p>[YOUR CONTENT: Problem for students to try — a variation on the tutorial problem]</p>
+      <p>Engineering stress divides the load by the original area, but the specimen gets thinner as it stretches. True stress and true strain allow for that: true strain = ln(1 + ε) and true stress = σ(1 + ε), where ε is the engineering strain and σ the engineering stress in MPa. These formulas hold only up to the UTS, because after that the specimen necks and stops stretching evenly. Using <code>tensile_clean.csv</code> (columns <code>strain</code> and <code>stress_MPa</code>), plot the engineering curve and the true curve up to the UTS on the same axes, with labels, a legend and the UTS marked on both curves. Then compare the two.</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
       <div class="py-runner" data-packages="numpy pandas matplotlib" data-files="assets/data/tensile_clean.csv assets/data/tensile_properties.csv assets/data/tensile_raw.csv">
@@ -539,7 +539,17 @@ plt.show()</code></pre></div>
       </div>
       <details class="try-answer">
         <summary>Check your answer</summary>
-        <p>[YOUR CONTENT: Answer, with units, and a sentence on what it means]</p>
+        <p>Your plot won't look exactly like anyone else's, and that's fine. Check the numbers and the features instead.</p>
+        <p><strong>At the UTS</strong> (the row with the highest stress), you should get a true strain of about 0.082 and a true stress of about 337 MPa, compared with an engineering strain of 0.0855 and an engineering stress of 310 MPa.</p>
+        <p><strong>Your plot should show that:</strong></p>
+        <ul>
+          <li>the two curves lie on top of each other in the elastic region, where the strain is tiny;</li>
+          <li>the true curve sits above the engineering curve, and the gap grows with strain;</li>
+          <li>the true curve keeps rising right up to where it stops, at the UTS;</li>
+          <li>the true curve's end point is slightly to the left of the engineering UTS, because ln(1 + ε) is a little smaller than ε.</li>
+        </ul>
+        <p>The engineering curve flattens out before the UTS only because the area is shrinking. The material itself keeps getting stronger as it is stretched, which is what the true curve shows.</p>
+        <figure class="output-figure"><img src="assets/img/mpl-try-true-stress.png" alt="One possible answer: the engineering stress-strain curve, solid, and the true curve, dashed, on the same axes. They match in the steep elastic part. Above about 270 MPa the dashed true curve rises above the solid one and ends at a point labelled UTS, true: 337 MPa, near a strain of 0.082, while the engineering curve peaks at a point labelled UTS, engineering: 310 MPa, near 0.085, and then falls." loading="lazy"><figcaption>One possible version. Yours can use different colours, sizes and label positions.</figcaption></figure>
       </details>
       <p class="runner-note"><small>Code runs entirely in your browser. The first run downloads Python, which can take a few seconds.</small></p>
     </section>
