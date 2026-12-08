@@ -99,6 +99,8 @@
           show_png: function (b64) { if (activeOutput) appendImage(activeOutput, b64); }
         });
         py.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
+        // pandas 2.2 warns on import that Pyarrow isn't installed; it means nothing to students.
+        py.runPython("import warnings; warnings.filterwarnings('ignore', message='(?s).*Pyarrow', category=DeprecationWarning)");
         return py;
       })();
       pyodidePromise.catch(function () { pyodidePromise = null; });  // allow retry

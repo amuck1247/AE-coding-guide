@@ -268,12 +268,14 @@ pre mark.ph { padding: 0; }
 .output-block .code-label { background: var(--cb-out-label-bg); color: var(--cb-out-label-ink); border-bottom-color: var(--cb-out-line); }
 .output-block pre { background: var(--cb-out-bg); }
 
-.copy-btn {
+.copy-btn, .file-btn {
   font: 600 .78rem var(--font-body); letter-spacing: .02em; text-transform: none;
   color: var(--cb-label-ink); background: var(--cb-btn-bg); cursor: pointer;
   border: 1px solid var(--cb-btn-line); border-radius: 4px; padding: 3px 10px;
 }
-.copy-btn:hover { color: var(--cb-ink); border-color: var(--cb-gutter); }
+.copy-btn:hover, .file-btn:hover { color: var(--cb-ink); border-color: var(--cb-gutter); }
+.file-btn { text-decoration: none; }
+.data-preview .code-label > span { text-transform: none; letter-spacing: 0; }
 .copy-btn.copied { color: var(--tok-string); border-color: var(--tok-string); }
 
 .output-figure { margin: 1rem 0 1.5rem; text-align: center; }

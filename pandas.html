@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<link rel="stylesheet" href="assets/css/style.css?v=5">
 <link rel="stylesheet" href="assets/css/prism-theme.css?v=2">
 <script>try{var t=localStorage.getItem("codeTheme");if(t)document.documentElement.setAttribute("data-code",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -427,68 +427,176 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
     <section>
       <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
       <div class="problem-box">
-        <p class="problem-label">Problem · <span>[YOUR CONTENT: Problem title]</span></p>
-        <p>[YOUR CONTENT: Full problem statement]</p>
+        <p class="problem-label">Problem · <span>Tensile test of Al 6061-T6</span></p>
+        <p>A round aluminum 6061-T6 specimen was pulled to fracture in a tensile test machine. The machine exported its readings as <code>tensile_raw.csv</code>: time, load and extension, five times a second. The file is messy, like most raw lab data. Clean it, convert it to engineering stress and strain, and find the material properties.</p>
         <p><strong>Given:</strong></p>
         <ul>
-          <li>[YOUR CONTENT: Given value, with units]</li>
-          <li>[YOUR CONTENT: Given value, with units]</li>
+          <li>Specimen diameter d<sub>0</sub> = 12.5 mm and gauge length L<sub>0</sub> = 50 mm</li>
+          <li>Load cell capacity: 50 kN, so any higher reading is an error</li>
+          <li>The raw file, <code>tensile_raw.csv</code>, which starts with a 7-line test report</li>
         </ul>
-        <p><strong>Find:</strong> [YOUR CONTENT: What the problem asks for]</p>
+        <p><strong>Find:</strong> The elastic modulus E, the 0.2% offset yield strength, the ultimate tensile strength (UTS) and the elongation at fracture. Save the cleaned curve and the results for the Matplotlib tutorial.</p>
       </div>
 
       <h3 id="setup">Setup</h3>
-      <p>[YOUR CONTENT: Imports and given values]</p>
-      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
+      <p>Before writing any code, look at the raw file. The report lines at the top, the column names with units and spaces, and the 99.999 kN readings further down are what the next steps deal with. To run the code on your own computer, download the file into the same folder as your script. The Try It box at the bottom of the page already has it loaded.</p>
+      <div class="output-block data-preview">
+        <div class="code-label"><span>tensile_raw.csv · first 15 of 1009 lines</span><a class="file-btn" href="assets/data/tensile_raw.csv" download>Download</a></div>
+        <pre>Tensile Test Report
+Test ID: AL6061-T6-03
+Material: Aluminum 6061-T6
+Specimen: round, diameter 12.5 mm, gauge length 50 mm
+Crosshead rate: 2.0 mm/min
+Load cell capacity: 50 kN
+Sample rate: 5 Hz
+Time (s), Load (kN), Extension (mm)
+0.0,0.013,0.0000
+0.2,1.119,0.0065
+0.4,2.264,0.0140
+0.6,3.365,0.0196
+0.8,4.508,0.0271
+1.0,5.632,0.0332
+1.2,6.752,0.0396</pre>
+      </div>
+      <p>Then work out the cross-section area from the diameter. Stress is load divided by A<sub>0</sub>, and strain is extension divided by L<sub>0</sub>.</p>
+      <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import pandas as pd
 
-# [YOUR CONTENT: Given values from the problem statement]</code></pre></div>
+d0 = 12.5                      # specimen diameter, mm
+L0 = 50.0                      # gauge length, mm
+A0 = np.pi * d0**2 / 4         # cross-section area, mm^2
+print(round(A0, 2))</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>122.72</pre></div>
 
-        <!-- ===== STEP 1 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 1: [YOUR CONTENT: Step 1 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 1 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 1]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 1: Read the file</h3>
+          <p>The first seven lines of the file are a test report, not data, so <code>skiprows=7</code> starts reading at the header line. The extensometer wrote <code>N/A</code> when it lost contact, and <code>na_values='N/A'</code> turns those into NaN so the column stays numeric. Then look at the column names: they have units and leading spaces, which makes them awkward to type. Rename them to short, plain names.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">df = pd.read_csv('tensile_raw.csv', skiprows=7, na_values='N/A')
+print(df.shape)
+print(df.columns.tolist())
+
+df = df.rename(columns={'Time (s)': 'time_s',
+                        ' Load (kN)': 'load_kN',
+                        ' Extension (mm)': 'ext_mm'})
+print(df.head(3))</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>(1001, 3)
+['Time (s)', ' Load (kN)', ' Extension (mm)']
+   time_s  load_kN  ext_mm
+0     0.0    0.013  0.0000
+1     0.2    1.119  0.0065
+2     0.4    2.264  0.0140</pre></div>
         </div>
 
-        <!-- ===== STEP 2 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 2: [YOUR CONTENT: Step 2 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 2 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 2]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 2: Clean out the bad readings</h3>
+          <p>Count the problems before removing anything, so you know what you are throwing away. There are missing values, rows the machine logged twice, and a few load readings of 99.999 kN, beyond what the 50 kN load cell can measure. Then remove all three: <code>drop_duplicates</code>, <code>dropna</code>, and a filter that keeps only possible loads.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">print(df.isna().sum())               # missing values in each column
+print(df.duplicated().sum())         # rows logged twice
+print((df['load_kN'] &gt; 50).sum())    # readings beyond the 50 kN load cell
+
+df = df.drop_duplicates().dropna()
+df = df[df['load_kN'] &lt; 50]
+print(df.shape)</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>time_s     0
+load_kN    2
+ext_mm     5
+dtype: int64
+6
+5
+(984, 3)</pre></div>
+          <p>17 of the 1001 rows are gone. That is less than 2% of the data, and every row removed was clearly wrong.</p>
         </div>
 
-        <!-- ===== STEP 3 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 3: [YOUR CONTENT: Step 3 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 3 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 3]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 3: Cut the data at fracture</h3>
+          <p>After the specimen breaks, the crosshead keeps moving, so the file goes on with loads near zero. Those rows aren't part of the stress-strain curve. Find the peak load with <code>idxmax</code>, then the first reading after the peak that drops below 10% of it: that is the fracture. Keep only the rows before it, and renumber them with <code>reset_index</code>.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">peak = df['load_kN'].idxmax()                      # row label of the peak load
+after_peak = df.loc[peak:]
+broken = after_peak[after_peak['load_kN'] &lt; 0.1 * df['load_kN'].max()]
+fracture = broken.index[0]                         # first reading after the break
+
+df = df[df.index &lt; fracture].reset_index(drop=True)
+print(df.shape)
+print(df.tail(2))</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>(965, 3)
+     time_s  load_kN  ext_mm
+963   194.8   32.163  6.4935
+964   195.0   32.159  6.5004</pre></div>
+          <p>The last rows still carry about 32 kN: the specimen broke from there, not from zero.</p>
+        </div>
+
+        <div class="step">
+          <h3>Step 4: Convert to stress and strain</h3>
+          <p>Load and extension depend on the specimen's size, while stress and strain describe the material. Both conversions are whole-column math. A load in kN times 1000 gives newtons, and newtons per mm² are MPa. <code>iloc[::240]</code> prints every 240th row, a quick way to see the whole curve.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">df['stress_MPa'] = df['load_kN'] * 1000 / A0       # N / mm^2 = MPa
+df['strain'] = df['ext_mm'] / L0                   # mm per mm, no units
+
+print(df[['strain', 'stress_MPa']].iloc[::240].round(4))</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>     strain  stress_MPa
+0    0.0000      0.1059
+240  0.0324    299.8978
+480  0.0647    306.9872
+720  0.0972    306.4657
+960  0.1295    263.0737</pre></div>
+        </div>
+
+        <div class="step">
+          <h3>Step 5: Find the material properties</h3>
+          <ul>
+            <li><strong>E:</strong> the slope of the straight, elastic part of the curve. Fit a line with <code>np.polyfit</code> to the rows between 50 and 200 MPa, well below yield. The intercept <code>b</code> comes out close to zero, which confirms the curve starts at the origin.</li>
+            <li><strong>Yield strength:</strong> draw a line with slope E starting at 0.2% strain, E(ε − 0.002). The yield point is the first row where the curve drops below that line.</li>
+            <li><strong>UTS:</strong> the highest stress.</li>
+            <li><strong>Elongation at fracture:</strong> the strain in the last row.</li>
+          </ul>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">elastic = df[df['stress_MPa'].between(50, 200)]
+E, b = np.polyfit(elastic['strain'], elastic['stress_MPa'], 1)   # E in MPa
+print(round(b, 2))
+
+offset_line = E * (df['strain'] - 0.002)           # the 0.2% offset line
+yield_row = df[df['stress_MPa'] &lt; offset_line].index[0]
+uts_row = df['stress_MPa'].idxmax()
+
+print(f"E          = {E / 1000:.1f} GPa")
+print(f"yield      = {df.loc[yield_row, 'stress_MPa']:.0f} MPa")
+print(f"UTS        = {df.loc[uts_row, 'stress_MPa']:.0f} MPa")
+print(f"elongation = {df['strain'].iloc[-1] * 100:.1f} %")</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>-0.05
+E          = 69.0 GPa
+yield      = 277 MPa
+UTS        = 310 MPa
+elongation = 13.0 %</pre></div>
+        </div>
+
+        <div class="step">
+          <h3>Step 6: Save the results</h3>
+          <p>Write the cleaned curve and the properties to two CSV files, so the plotting can be done separately. The Matplotlib tutorial picks up from here. <code>round</code> keeps the file small without losing any real precision, and <code>index=False</code> leaves out the row numbers.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">props = pd.DataFrame({
+    'E_GPa':          [E / 1000],
+    'yield_MPa':      [df.loc[yield_row, 'stress_MPa']],
+    'yield_strain':   [df.loc[yield_row, 'strain']],
+    'uts_MPa':        [df.loc[uts_row, 'stress_MPa']],
+    'uts_strain':     [df.loc[uts_row, 'strain']],
+    'elongation_pct': [df['strain'].iloc[-1] * 100],
+}).round(4)
+
+clean = df[['time_s', 'strain', 'stress_MPa']].round({'strain': 6, 'stress_MPa': 2})
+clean.to_csv('tensile_clean.csv', index=False)
+props.to_csv('tensile_properties.csv', index=False)
+print(props.T)</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>                       0
+E_GPa            68.9855
+yield_MPa       276.5599
+yield_strain      0.0061
+uts_MPa         310.2060
+uts_strain        0.0855
+elongation_pct   13.0008</pre></div>
+          <p><code>props.T</code> transposes the one-row table so it prints as a column, which is easier to read.</p>
         </div>
 
       <h3 id="result">Result</h3>
       <div class="result-box">
-        <p><strong>Answer:</strong> [YOUR CONTENT: Final answer, with units]</p>
-        <p>[YOUR CONTENT: How to interpret the result / sanity check]</p>
+        <p><strong>Answer:</strong> E ≈ 69.0 GPa, 0.2% offset yield strength ≈ 277 MPa, UTS ≈ 310 MPa and elongation at fracture ≈ 13%.</p>
+        <p>These are close to the handbook values for 6061-T6 (E = 68.9 GPa, yield 276 MPa, UTS 310 MPa, elongation 12–17%), which is a good sign the cleaning worked. With the bad readings left in, the 99.999 kN spikes alone would have given a "UTS" of about 815 MPa.</p>
       </div>
     </section>
 
@@ -502,6 +610,7 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
         <li>New columns come from whole-column math. There is no need to loop over rows.</li>
         <li><code>groupby</code> splits rows into groups and summarizes each one, for comparing runs, configurations or materials.</li>
         <li>Deal with missing values on purpose, using <code>isna</code>, <code>dropna</code>, <code>fillna</code> or <code>interpolate</code>. Most methods return a new DataFrame, so save the result.</li>
+        <li>Clean raw lab data in order: read it with the right options, count each problem, then remove it. Check the results against known values before you trust them.</li>
       </ul>
     </section>
 
@@ -511,7 +620,7 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
       <p>[YOUR CONTENT: Problem for students to try — a variation on the tutorial problem]</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
-      <div class="py-runner" data-packages="numpy pandas" data-files="">
+      <div class="py-runner" data-packages="numpy pandas" data-files="assets/data/tensile_raw.csv">
         <!-- To give students a data file: put it in assets/data/ and set
              data-files="assets/data/your-file.csv" — then pd.read_csv("your-file.csv") works. -->
         <script type="text/x-python" class="py-starter"></script>
@@ -544,6 +653,6 @@ print(df.reset_index(drop=True).index.tolist())</code></pre></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js" defer></script>
 <script src="assets/js/main.js?v=2" defer></script>
-<script src="assets/js/pyrunner.js?v=2" defer></script>
+<script src="assets/js/pyrunner.js?v=3" defer></script>
 </body>
 </html>
