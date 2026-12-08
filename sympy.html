@@ -336,69 +336,92 @@ True
     <section>
       <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
       <div class="problem-box">
-        <p class="problem-label">Problem · <span>[YOUR CONTENT: Problem title]</span></p>
-        <p>[YOUR CONTENT: Full problem statement]</p>
+        <p class="problem-label">Problem · <span>Wing spar deflection</span></p>
+        <p>The light aircraft from the Explanation weighs 10,700 N. Model one wing as a cantilever beam: clamped at the root (x = 0) and free at the tip (x = L). Treat the lift as a uniform load w along the span, with each wing carrying half the weight. Find a formula for the deflection along the span, then the tip deflection and the bending moment at the root.</p>
         <p><strong>Given:</strong></p>
         <ul>
-          <li>[YOUR CONTENT: Given value, with units]</li>
-          <li>[YOUR CONTENT: Given value, with units]</li>
+          <li>Aircraft weight W = 10,700 N and semi-span L = 5.5 m, so w = W / 2L ≈ 973 N/m</li>
+          <li>Aluminum wing box: E = 70 GPa, I = 3.0 × 10⁻⁵ m⁴</li>
+          <li>Beam equation: EI·y'''' = w(x), with y the upward deflection</li>
         </ul>
-        <p><strong>Find:</strong> [YOUR CONTENT: What the problem asks for]</p>
+        <p><strong>Find:</strong> The deflection y(x), the tip deflection δ<sub>tip</sub> and the root bending moment M<sub>root</sub>, first as formulas and then as numbers.</p>
       </div>
 
       <h3 id="setup">Setup</h3>
-      <p>[YOUR CONTENT: Imports and given values]</p>
+      <p>Make the variables symbols. The physical quantities are all positive, which helps SymPy simplify. The four integration constants get no assumptions, because they can come out negative. <code>sp.symbols('C1:5')</code> is a shortcut for C1 through C4.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
 import sympy as sp
 
-# [YOUR CONTENT: Given values from the problem statement]</code></pre></div>
+x, L, w, E, I = sp.symbols('x L w E I', positive=True)
+C1, C2, C3, C4 = sp.symbols('C1:5')      # four integration constants</code></pre></div>
 
-        <!-- ===== STEP 1 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 1: [YOUR CONTENT: Step 1 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 1 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 1]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 1: Integrate four times</h3>
+          <p>Start from y'''' = w/EI and integrate down to y, adding a new constant each time, just as you would on paper. <code>sp.integrate</code> leaves off the + C, so we add each constant ourselves. Keep every intermediate result: y''' is tied to the shear force, y'' to the bending moment and y' to the slope, and the boundary conditions need all of them.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">y4 = w / (E*I)                       # y'''' = w / EI
+y3 = sp.integrate(y4, x) + C1        # y'''  (shear)
+y2 = sp.integrate(y3, x) + C2        # y''   (bending moment)
+y1 = sp.integrate(y2, x) + C3        # y'    (slope)
+y  = sp.integrate(y1, x) + C4        # y     (deflection)
+
+print(y)</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>C1*x**3/6 + C2*x**2/2 + C3*x + C4 + w*x**4/(24*E*I)</pre></div>
         </div>
 
-        <!-- ===== STEP 2 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 2: [YOUR CONTENT: Step 2 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 2 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 2]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 2: Apply the boundary conditions</h3>
+          <p>A cantilever has four boundary conditions, two at each end. The clamped root can't move or rotate, and the free tip has no bending moment and no shear force. Each condition is an expression that must equal zero, so they go straight into <code>sp.solve</code> as a list. For a system, <code>solve</code> returns a dictionary, which <code>.subs()</code> accepts directly. <code>sp.factor</code> tidies the result.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">bcs = [y.subs(x, 0),     # root: no deflection
+       y1.subs(x, 0),    # root: no slope
+       y2.subs(x, L),    # tip: no bending moment
+       y3.subs(x, L)]    # tip: no shear force
+
+consts = sp.solve(bcs, [C1, C2, C3, C4])
+print(consts)
+
+y = sp.factor(y.subs(consts))
+print(y)</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>{C1: -L*w/(E*I), C2: L**2*w/(2*E*I), C3: 0, C4: 0}
+w*x**2*(6*L**2 - 4*L*x + x**2)/(24*E*I)</pre></div>
+          <p>That is the deflection curve y(x) = w x²(6L² − 4Lx + x²) / 24EI.</p>
         </div>
 
-        <!-- ===== STEP 3 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 3: [YOUR CONTENT: Step 3 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 3 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 3]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 3: Tip deflection and a check</h3>
+          <p>The largest deflection is at the tip, so substitute x = L. To check the result, get the root bending moment from M = EI·y'' at x = 0 and compare it with statics: the total load wL acts at the middle of the span, L/2 from the root, so M<sub>root</sub> should be wL²/2.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">delta_tip = sp.simplify(y.subs(x, L))
+print(delta_tip)
+
+M_root = sp.simplify(E*I * sp.diff(y, x, 2).subs(x, 0))   # M = EI y''
+print(M_root)</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>L**4*w/(8*E*I)
+L**2*w/2</pre></div>
+          <p>δ<sub>tip</sub> = wL⁴/8EI is the standard textbook result, and the moment matches statics.</p>
+        </div>
+
+        <div class="step">
+          <h3>Step 4: Put in the numbers</h3>
+          <p>Only now do the numbers go in. <code>.subs()</code> with a dictionary gives the tip deflection and root moment, and <code>float()</code> turns them into plain numbers for printing. To see the shape along the whole span, <code>sp.lambdify</code> turns y(x) into a NumPy function and evaluates it at six stations from root to tip in one call.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">W_val, L_val = 10700, 5.5                # N, m
+values = {w: W_val / (2*L_val), L: L_val, E: 70e9, I: 3.0e-5}
+
+print(f"tip deflection: {float(delta_tip.subs(values)) * 1000:.1f} mm")
+print(f"root moment:    {float(M_root.subs(values)) / 1000:.2f} kN*m")
+
+y_func = sp.lambdify(x, y.subs(values), 'numpy')   # deflection as a NumPy function
+stations = np.linspace(0, L_val, 6)                # root to tip
+print(stations)
+print(np.round(y_func(stations) * 1000, 1))        # mm</code></pre></div>
+          <div class="output-block"><div class="code-label">Expected output</div><pre>tip deflection: 53.0 mm
+root moment:    14.71 kN*m
+[0.  1.1 2.2 3.3 4.4 5.5]
+[ 0.   3.7 12.9 25.2 38.9 53. ]</pre></div>
         </div>
 
       <h3 id="result">Result</h3>
       <div class="result-box">
-        <p><strong>Answer:</strong> [YOUR CONTENT: Final answer, with units]</p>
-        <p>[YOUR CONTENT: How to interpret the result / sanity check]</p>
+        <p><strong>Answer:</strong> δ<sub>tip</sub> = wL⁴/8EI ≈ 53 mm (5.3 cm), and M<sub>root</sub> = wL²/2 ≈ 14.7 kN·m.</p>
+        <p>The deflection grows with L⁴, so doubling the span makes the tip deflect 16 times as much. That is why long, slender wings need a much stiffer spar. Real lift isn't uniform: it falls off toward the tip, so this model somewhat overestimates both the tip deflection and the root moment.</p>
       </div>
     </section>
 
@@ -412,13 +435,14 @@ import sympy as sp
         <li><code>sp.solve</code>, <code>sp.diff</code>, <code>sp.integrate</code> and <code>sp.dsolve</code> do the algebra and calculus you would otherwise do on paper.</li>
         <li>Write equations with <code>sp.Eq</code>, write exact fractions with <code>sp.Rational</code>, and use <code>sp.</code> functions rather than <code>np.</code> ones in symbolic work.</li>
         <li><code>sp.lambdify</code> turns a derived formula into a fast NumPy function for computing and plotting.</li>
+        <li>For a beam problem, integrate with <code>sp.integrate</code>, adding your own constant at each step. Then solve for all the constants from the boundary conditions with a single <code>sp.solve</code> call.</li>
       </ul>
     </section>
 
     <!-- ================= TRY IT YOURSELF ================= -->
     <section>
       <h2 id="try-it">Try It Yourself</h2>
-      <p>[YOUR CONTENT: Problem for students to try — a variation on the tutorial problem]</p>
+      <p>Real lift is largest near the root and falls off toward the tip. Model it on the same wing as a triangular load, w(x) = w<sub>0</sub>(1 − x/L), which is largest at the root and zero at the tip. The wing still carries 5350 N in total, so w<sub>0</sub> ≈ 1945 N/m. Use L = 5.5 m, E = 70 GPa and I = 3.0 × 10⁻⁵ m⁴, with the root clamped and the tip free as before. Find the tip deflection and the root bending moment, first as formulas and then as numbers, and compare them with the uniform-load answers from the tutorial.</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
       <div class="py-runner" data-packages="sympy numpy" data-files="">
@@ -427,7 +451,7 @@ import sympy as sp
       </div>
       <details class="try-answer">
         <summary>Check your answer</summary>
-        <p>[YOUR CONTENT: Answer, with units, and a sentence on what it means]</p>
+        <p>δ<sub>tip</sub> = w<sub>0</sub>L⁴/30EI ≈ 28.3 mm, and M<sub>root</sub> = w<sub>0</sub>L²/6 ≈ 9.81 kN·m. The total lift is the same, but it now acts closer to the root (at L/3 instead of L/2). So the root moment is a third smaller, and the tip deflects only about half as much as under the uniform load (53.0 mm). A real wing's lift lies between these two cases.</p>
       </details>
       <p class="runner-note"><small>Code runs entirely in your browser. The first run downloads Python, which can take a few seconds.</small></p>
     </section>
