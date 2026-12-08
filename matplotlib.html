@@ -384,69 +384,128 @@ plt.show()</code></pre></div>
     <section>
       <h2 id="tutorial">Tutorial: Worked Class Problem</h2>
       <div class="problem-box">
-        <p class="problem-label">Problem · <span>[YOUR CONTENT: Problem title]</span></p>
-        <p>[YOUR CONTENT: Full problem statement]</p>
+        <p class="problem-label">Problem · <span>Plotting the tensile test</span></p>
+        <p>The <a href="pandas.html#tutorial">pandas tutorial</a> cleaned a tensile test of aluminum 6061-T6 and saved two files: the cleaned curve and the material properties found from it. Turn them into a stress-strain plot good enough for a lab report, with the results marked on it, and save it as an image.</p>
         <p><strong>Given:</strong></p>
         <ul>
-          <li>[YOUR CONTENT: Given value, with units]</li>
-          <li>[YOUR CONTENT: Given value, with units]</li>
+          <li><a href="assets/data/tensile_clean.csv" download>tensile_clean.csv</a>: columns <code>time_s</code>, <code>strain</code> and <code>stress_MPa</code></li>
+          <li><a href="assets/data/tensile_properties.csv" download>tensile_properties.csv</a>: one row with E, the yield strength and strain, the UTS and its strain, and the elongation</li>
+          <li><a href="assets/data/tensile_raw.csv" download>tensile_raw.csv</a>: the original, uncleaned file, for comparison</li>
         </ul>
-        <p><strong>Find:</strong> [YOUR CONTENT: What the problem asks for]</p>
+        <p><strong>Find:</strong> A labelled stress-strain plot showing the 0.2% offset line, the yield point, the UTS, the fracture point and a close-up of the elastic region with E, saved as <code>tensile_report.png</code>.</p>
       </div>
 
       <h3 id="setup">Setup</h3>
-      <p>[YOUR CONTENT: Imports and given values]</p>
+      <p>Read both files. The properties file has a single row, and <code>.iloc[0]</code> turns that row into a Series, so each value can be read by name, as in <code>p['yield_MPa']</code>. E is stored in GPa, but the stress is in MPa, so convert it once here. To run the code on your own computer, download the three files above into your script's folder. The Try It box at the bottom of the page already has them loaded.</p>
       <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 
-# [YOUR CONTENT: Given values from the problem statement]</code></pre></div>
+df = pd.read_csv('tensile_clean.csv')                  # strain and stress
+p = pd.read_csv('tensile_properties.csv').iloc[0]      # one row -&gt; a Series
+E = p['E_GPa'] * 1000                                  # MPa, to match the stress
 
-        <!-- ===== STEP 1 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
+print(df.shape)
+print(p)</code></pre></div>
+      <div class="output-block"><div class="code-label">Expected output</div><pre>(965, 3)
+E_GPa              68.9855
+yield_MPa         276.5599
+yield_strain        0.0061
+uts_MPa           310.2060
+uts_strain          0.0855
+elongation_pct     13.0008
+Name: 0, dtype: float64</pre></div>
+
         <div class="step">
-          <h3>Step 1: [YOUR CONTENT: Step 1 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 1 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 1]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 1: See why cleaning matters</h3>
+          <p>Before making the final plot, put the raw and cleaned data side by side. On the left, the five 99.999 kN readings shoot far above the real curve, and the line carries on along zero after the specimen broke. Gaps where values were missing simply break the line. On the right, the cleaned curve is ready to use. The raw column names still have their spaces and units, because this file hasn't been through pandas' <code>rename</code>.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">raw = pd.read_csv('tensile_raw.csv', skiprows=7, na_values='N/A')
+
+fig, axs = plt.subplots(1, 2, figsize=(9, 3.6))
+axs[0].plot(raw[' Extension (mm)'], raw[' Load (kN)'], linewidth=1)
+axs[0].set_xlabel('Extension (mm)')
+axs[0].set_ylabel('Load (kN)')
+axs[0].set_title('Raw file')
+axs[1].plot(df['strain'], df['stress_MPa'], linewidth=1)
+axs[1].set_xlabel('Strain')
+axs[1].set_ylabel('Stress (MPa)')
+axs[1].set_title('Cleaned')
+for ax in axs:
+    ax.grid(True, alpha=0.3)
+fig.tight_layout()
+plt.show()</code></pre></div>
+          <figure class="output-figure"><img src="assets/img/mpl-tut-raw-clean.png" alt="Two plots side by side. Left, titled Raw file: load against extension, with a smooth curve near 35 to 38 kN interrupted by five tall spikes to 100 kN, and a drop to zero at about 6.5 mm that continues along zero. Right, titled Cleaned: stress against strain, rising steeply to about 275 MPa, peaking near 310 MPa and ending at about 263 MPa at a strain of 0.13." loading="lazy"><figcaption>Output</figcaption></figure>
         </div>
 
-        <!-- ===== STEP 2 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 2: [YOUR CONTENT: Step 2 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 2 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 2]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 2: Plot the curve properly</h3>
+          <p>Steps 2 to 4 all draw on the same figure, each adding to it. Run them together as one script or Jupyter cell, with a single <code>plt.show()</code> at the end of Step 4. The images show the figure as it builds up. Start with the essentials of any engineering plot: axis labels with units, a title, a light grid, and axes that start at zero. The extra room above the curve leaves space for the labels added next.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.plot(df['strain'], df['stress_MPa'], label='Al 6061-T6')
+ax.set_xlabel('Engineering strain')
+ax.set_ylabel('Engineering stress (MPa)')
+ax.set_title('Tensile test, Al 6061-T6')
+ax.set_xlim(0, 0.14)
+ax.set_ylim(0, 400)                # headroom for the labels added next
+ax.grid(True, alpha=0.3)</code></pre></div>
+          <figure class="output-figure"><img src="assets/img/mpl-tut-curve.png" alt="A stress-strain curve on labelled axes, Engineering strain from 0 to 0.14 and Engineering stress from 0 to 400 MPa, titled Tensile test, Al 6061-T6. The curve rises steeply, bends over near 275 MPa, peaks near 310 MPa and falls to about 263 MPa." loading="lazy"><figcaption>Output</figcaption></figure>
         </div>
 
-        <!-- ===== STEP 3 — to add a step, copy this whole <div class="step"> ... </div> ===== -->
         <div class="step">
-          <h3>Step 3: [YOUR CONTENT: Step 3 title]</h3>
-          <p>[YOUR CONTENT: Explain what this step does and why]</p>
-          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># [YOUR CONTENT: Step 3 code]</code></pre></div>
-          <div class="output-block"><div class="code-label">Expected output</div><pre>[YOUR CONTENT: Expected output for step 3]</pre></div>
-          <!-- Optional figure instead of / in addition to text output:
-          <figure class="output-figure">
-            <img src="assets/img/your-figure.png" alt="Describe the figure">
-            <figcaption>Figure caption</figcaption>
-          </figure>
-          -->
+          <h3>Step 3: Mark the results</h3>
+          <p>Now show what the pandas tutorial found. The 0.2% offset line has slope E and starts at a strain of 0.002. It crosses the curve at the yield point. <code>ax.annotate</code> labels the yield point and UTS with an arrow, and the label text comes from the properties file through an f-string, so it stays correct if the data changes. The last row of the cleaned data is the fracture point, marked with an ✕. The <code>label=</code> given to each line feeds the legend.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python"># 0.2% offset line: slope E, starting at a strain of 0.002
+x_off = np.linspace(0.002, 0.002 + 1.15 * p['yield_MPa'] / E, 50)
+ax.plot(x_off, E * (x_off - 0.002), '--', color='gray', label='0.2% offset line')
+
+ax.plot(p['yield_strain'], p['yield_MPa'], 'o', color='tab:red')
+ax.annotate(f"Yield: {p['yield_MPa']:.0f} MPa",
+            xy=(p['yield_strain'], p['yield_MPa']), xytext=(0.02, 230),
+            arrowprops=dict(arrowstyle='-&gt;'))
+
+ax.plot(p['uts_strain'], p['uts_MPa'], 'o', color='tab:red')
+ax.annotate(f"UTS: {p['uts_MPa']:.0f} MPa",
+            xy=(p['uts_strain'], p['uts_MPa']), xytext=(0.07, 360), ha='center',
+            arrowprops=dict(arrowstyle='-&gt;'))
+
+last = df.iloc[-1]                 # the last row is the fracture point
+ax.plot(last['strain'], last['stress_MPa'], 'x', color='tab:red',
+        markersize=9, markeredgewidth=2)
+ax.annotate(f"Fracture: {p['elongation_pct']:.1f}% elongation",
+            xy=(last['strain'], last['stress_MPa']), xytext=(0.138, 225), ha='right',
+            arrowprops=dict(arrowstyle='-&gt;'))
+
+ax.legend(loc='upper left')</code></pre></div>
+          <figure class="output-figure"><img src="assets/img/mpl-tut-marked.png" alt="The same curve with a dashed gray 0.2% offset line crossing it near the top of the steep part. Red dots mark Yield: 277 MPa and UTS: 310 MPa, each with an arrow and label, and a red cross at the end of the curve is labelled Fracture: 13.0% elongation. A legend in the upper left names the curve and the offset line." loading="lazy"><figcaption>Output</figcaption></figure>
+        </div>
+
+        <div class="step">
+          <h3>Step 4: Zoom in on the elastic region and save</h3>
+          <p>On the full plot the elastic part is a nearly vertical line, too steep to read. <code>ax.inset_axes</code> adds a small set of axes inside the main one, placed by fractions of the main axes: here, in the empty lower-right corner. In it, a narrow strain range shows the straight elastic line, the fitted slope E and the offset line crossing the curve at yield. Finally, save the figure for the report before showing it.</p>
+          <div class="code-block"><div class="code-label">Python</div><pre><code class="language-python">ax_in = ax.inset_axes([0.42, 0.08, 0.54, 0.4])    # [left, bottom, width, height] of ax
+
+elastic = df[df['strain'] &lt; 0.009]
+ax_in.plot(elastic['strain'], elastic['stress_MPa'])
+x_fit = np.array([0, 0.0045])
+ax_in.plot(x_fit, E * x_fit, ':', color='black', label=f"E = {p['E_GPa']:.1f} GPa")
+ax_in.plot(x_off, E * (x_off - 0.002), '--', color='gray')
+ax_in.plot(p['yield_strain'], p['yield_MPa'], 'o', color='tab:red')
+ax_in.set_xlim(0, 0.009)
+ax_in.set_ylim(0, 320)
+ax_in.set_title('Elastic region', fontsize=9)
+ax_in.tick_params(labelsize=8)
+ax_in.legend(fontsize=8, loc='lower right')
+ax_in.grid(True, alpha=0.3)
+
+fig.savefig('tensile_report.png', dpi=300, bbox_inches='tight')
+plt.show()</code></pre></div>
+          <figure class="output-figure"><img src="assets/img/mpl-tut-report.png" alt="The finished figure: the marked stress-strain curve with a small inset in the lower right titled Elastic region. The inset spans strains 0 to 0.009 and shows the straight elastic rise, a dotted line labelled E = 69.0 GPa running along it, and the dashed offset line crossing the curve at the red yield point near 277 MPa." loading="lazy"><figcaption>Output</figcaption></figure>
         </div>
 
       <h3 id="result">Result</h3>
       <div class="result-box">
-        <p><strong>Answer:</strong> [YOUR CONTENT: Final answer, with units]</p>
-        <p>[YOUR CONTENT: How to interpret the result / sanity check]</p>
+        <p><strong>Answer:</strong> One saved figure, <code>tensile_report.png</code>, that shows the whole test and all four results: E = 69.0 GPa, yield strength 277 MPa, UTS 310 MPa and 13.0% elongation at fracture.</p>
+        <p>The pandas tutorial worked out the numbers, and this plot lets a reader check them by eye: the offset line meets the curve at the marked yield point, and the inset's fitted line runs along the elastic data. Because every label is read from the properties file, the same code plots any other test that pandas has cleaned.</p>
       </div>
           <figure class="output-figure">
             <div class="figure-placeholder">[YOUR CONTENT: Final figure — save it in assets/img/ and replace this box with an &lt;img&gt;]</div>
@@ -464,6 +523,7 @@ import matplotlib.pyplot as plt
         <li>Use subplots to compare related quantities side by side, and log scales when values span several powers of ten.</li>
         <li>Annotations and reference lines point the reader to what matters, such as a maximum, a limit or a design point.</li>
         <li>Save with <code>fig.savefig(..., dpi=300, bbox_inches='tight')</code> before calling <code>plt.show()</code>. Use PDF for sharp figures in reports.</li>
+        <li>Build labels from your results with f-strings, and use <code>ax.inset_axes</code> to zoom in on a detail without making a second figure.</li>
       </ul>
     </section>
 
@@ -473,7 +533,7 @@ import matplotlib.pyplot as plt
       <p>[YOUR CONTENT: Problem for students to try — a variation on the tutorial problem]</p>
       <!-- The editor below starts empty: a free space for students to work the problem.
            Anything put between the <script> tags would appear in it as starter code. -->
-      <div class="py-runner" data-packages="numpy matplotlib" data-files="">
+      <div class="py-runner" data-packages="numpy pandas matplotlib" data-files="assets/data/tensile_clean.csv assets/data/tensile_properties.csv assets/data/tensile_raw.csv">
         <script type="text/x-python" class="py-starter"></script>
         <noscript>Turn on JavaScript to run Python in this box.</noscript>
       </div>
